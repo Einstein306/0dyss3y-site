@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APAST — Détection d'intrusion — 0dyss3y</title>
+<meta name="description" content="Système de détection d'intrusion combinant supervision réseau et hôte, tableaux de bord temps réel et alertes Telegram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+
+    <div class="topbar">
+      <p class="brand">0dyss3y<span>.</span></p>
+      <button data-menu-toggle>menu</button>
+    </div>
+    <aside class="sidebar">
+      <div>
+        <div class="avatar-mark">JK</div>
+        <p class="brand-name">Joël Ekoué Kouvahe</p>
+        <p class="brand-role">Cybersecurity Leader · Pentester · CTF Player · Community Builder</p>
+        <div class="social-row">
+          <a href="https://github.com/joelkouvahe" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+      <nav aria-label="Navigation principale">
+        <a href="index.html" class="" >Accueil</a>
+        <a href="projets.html" class="active" >Projets</a>
+        <a href="achievements.html" class="" >Parcours</a>
+        <a href="about.html" class="" >À propos</a>
+        <a href="mailto:kouvahejoel4@gmail.com">Contact</a>
+      </nav>
+      <div class="sidebar-block">
+        <h3>Domaines couverts</h3>
+        <div class="tag-grid">
+          <span class="tag">[AD]</span>
+          <span class="tag">[SIEM]</span>
+          <span class="tag">[PHISHING]</span>
+          <span class="tag">[RÉSEAU]</span>
+          <span class="tag">[CTF]</span>
+        </div>
+      </div>
+      <div class="sidebar-block">
+        <h3>Contact</h3>
+        <p class="sidebar-contact">
+          <a href="mailto:kouvahejoel4@gmail.com">kouvahejoel4@gmail.com</a><br>
+          Lomé, Togo
+        </p>
+      </div>
+      <p class="sidebar-foot">© 2026 — 0dyss3y</p>
+    </aside>
+  
+<main>
+
+    <a class="back-link" href="index.html" >&larr; retour aux projets</a>
+    <div class="article-header">
+      <div class="article-meta">
+        <span>01 déc. 2024</span>
+        <span class="log-tag">[SIEM]</span>
+        <span>Projet personnel</span>
+      </div>
+      <h1>APAST : Advanced Protection and Attack Source Tracing</h1>
+      <p class="dek">Un système de détection d'intrusion combinant supervision réseau et hôte, tableaux de bord temps réel et alertes Telegram instantanées.</p>
+    </div>
+    <article class="body">
+      <blockquote>Un système de détection d'intrusion complet combinant supervision réseau et hôte, tableaux de bord temps réel et alertes Telegram instantanées.</blockquote>
+
+      <h2>Qu'est-ce qu'APAST&nbsp;?</h2>
+      <p><strong>APAST</strong> (Advanced Protection and Attack Source Tracing) est une solution de supervision sécurité que j'ai conçue et déployée pour répondre à un problème concret : les organisations en Afrique, et au Togo en particulier, font face à un volume croissant de cyberattaques avec peu ou pas d'infrastructure de détection en place. Selon le rapport 2024 d'INTERPOL, l'Afrique a enregistré en 2023 le taux hebdomadaire de cyberattaques par organisation le plus élevé au monde, en hausse de 23% sur un an.</p>
+      <p>L'objectif : construire quelque chose qui fonctionne réellement, avec des outils open-source, déployable et exploitable sans budget massif.</p>
+
+      <h2>La pile technique</h2>
+      <table>
+        <tr><th>Couche</th><th>Outil</th><th>Rôle</th></tr>
+        <tr><td>IDS/IPS réseau</td><td><strong>Suricata</strong></td><td>Inspecte tout le trafic réseau, déclenche des alertes sur correspondance de règles</td></tr>
+        <tr><td>Supervision hôte Windows</td><td><strong>Winlogbeat</strong></td><td>Collecte les journaux d'événements Windows, les transmet à ELK</td></tr>
+        <tr><td>Ingestion des logs</td><td><strong>Logstash</strong></td><td>Normalise et route les événements de toutes les sources</td></tr>
+        <tr><td>Stockage &amp; recherche</td><td><strong>Elasticsearch</strong></td><td>Indexe et interroge tous les événements de sécurité</td></tr>
+        <tr><td>Visualisation</td><td><strong>Kibana</strong></td><td>Tableaux de bord, cartes de géolocalisation, explorateur de logs</td></tr>
+        <tr><td>Alertes temps réel</td><td><strong>Bot Telegram</strong></td><td>Notifications push sur menace détectée</td></tr>
+      </table>
+      <p>Tout, à l'exception du matériel physique, est open-source et gratuit.</p>
+
+      <h2>Architecture</h2>
+      <p>Le réseau est segmenté en trois VLAN : <strong>VLAN USERS</strong> (192.168.10.0/24, postes utilisateurs avec un agent Winlogbeat chacun), <strong>VLAN DMZ</strong> (192.168.30.0/24, serveurs web et mail exposés vers l'extérieur), et un <strong>réseau attaquant</strong> isolé (192.168.20.0/24) réservé à l'environnement de simulation pour les tests.</p>
+      <p>Un <strong>TAP</strong> (Test Access Point) se place entre le réseau interne et le routeur, miroitant passivement tout le trafic vers Suricata sans interrompre aucun flux. Suricata inspecte le trafic miroité et transmet les événements à la pile ELK via Logstash.</p>
+
+      <h3>Environnement de déploiement</h3>
+      <table>
+        <tr><th>Machine</th><th>OS</th><th>RAM</th><th>Stockage</th></tr>
+        <tr><td>Serveur ELK + Suricata</td><td>Ubuntu 22.04 LTS</td><td>8 Go</td><td>100 Go</td></tr>
+        <tr><td>Poste client</td><td>Windows 10 Pro</td><td>4 Go</td><td>50 Go</td></tr>
+        <tr><td>Machine d'attaque</td><td>Kali Linux 2023.3</td><td>4 Go</td><td>20 Go</td></tr>
+      </table>
+
+      <h2>Tableau de bord</h2>
+      <p>Une fois déployée, l'interface Kibana offre une vue en direct de toute l'activité réseau : nombre total d'événements Suricata, répartition des protocoles dans le temps, hôtes générant le plus de trafic. Tous les logs sont stockés avec métadonnées complètes (IP source/destination, protocoles, noms d'hôtes, horodatages).</p>
+      <p>La partie « Attack Source Tracing » d'APAST : chaque IP détectée dans une attaque est géolocalisée via Google Cloud et affichée sur une carte mondiale interactive — ce qui permet d'identifier l'origine des attaques d'un coup d'œil et de construire du contexte autour des incidents.</p>
+
+      <h2>Trois scénarios de test</h2>
+      <h3>Test 1 — Attaque DoS</h3>
+      <p><strong>Attaque :</strong> flood TCP depuis Kali Linux avec <code>hping3</code>, ciblant un hôte du VLAN utilisateurs. Une règle Suricata personnalisée a détecté l'attaque immédiatement — le journal montre l'horodatage exact correspondant au démarrage de l'attaque, et le bot Telegram a alerté en quelques secondes. Détection, journalisation, notification : les trois objectifs atteints.</p>
+
+      <h3>Test 2 — Brute force SSH</h3>
+      <p><strong>Attaque :</strong> Hydra avec la liste <code>rockyou</code>, ciblant le service SSH du serveur ELK. Règle personnalisée : 5 paquets SYN vers le port 22 depuis la même source en 60 secondes. Même résultat : détecté, journalisé, alerte envoyée.</p>
+
+      <h3>Test 3 — Échec de connexion Windows</h3>
+      <p><strong>Attaque :</strong> tentative intentionnelle de mot de passe erroné sur le poste Windows. Winlogbeat a capturé l'événement et l'a transmis à Kibana en temps réel, avec l'ID d'événement Windows 4625 — aucune règle personnalisée nécessaire, capturé automatiquement.</p>
+
+      <div class="callout"><strong>Double couverture :</strong> Suricata gère la couche réseau, Winlogbeat les postes Windows. Ni l'un ni l'autre ne suffit seul ; ensemble, ils couvrent les principales surfaces d'attaque.</div>
+
+      <h2>Ce qui fonctionne bien</h2>
+      <ul>
+        <li><strong>Double couverture</strong> — réseau et hôtes, deux angles morts comblés simultanément</li>
+        <li><strong>Règles personnalisées</strong> — la syntaxe de Suricata est flexible ; de nouveaux motifs de détection s'ajoutent pour des menaces spécifiques sans toucher au reste de la pile</li>
+        <li><strong>Aucun verrouillage fournisseur</strong> — toute la pile est open-source ; le déploiement coûte du temps et du matériel, rien d'autre</li>
+        <li><strong>Alertes temps réel</strong> — l'intégration Telegram notifie une équipe sécurité en quelques secondes, où qu'elle soit</li>
+      </ul>
+
+      <h2>Limites honnêtes</h2>
+      <ul>
+        <li><strong>Configuration initiale complexe</strong> — faire communiquer Suricata, Elasticsearch, Logstash, Kibana et Winlogbeat prend du temps ; un pipeline mal configuré échoue silencieusement</li>
+        <li><strong>Pas d'analyse comportementale</strong> — la solution détecte des motifs connus via des règles ; elle ne capte pas les zero-days ou menaces internes sans signature correspondante. Intégrer des outils UEBA comblerait ce manque</li>
+        <li><strong>Faux positifs</strong> — le calibrage des règles reste un travail continu ; les règles par défaut génèrent du bruit et doivent être ajustées à l'environnement réel</li>
+      </ul>
+
+      <p style="margin-top:32px; color: var(--muted); font-size:14px;"><strong>Supervisé par :</strong> M. TCHALA Komlan Djifa, Consultant Senior en Cybersécurité, Cyber Defense Africa (CDA)</p>
+    </article>
+    <div class="next-article">
+      <p class="label">projet suivant</p>
+      <a href="projet-gophish-phishing.html" >Gophish : mise en place d'une campagne de simulation de phishing &rarr;</a>
+    </div>
+  
+</main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Déploiement Active Directory — 0dyss3y</title>
+<meta name="description" content="Déploiement complet d'une infrastructure Active Directory pour un client fictif, de l'étude des protocoles à l'offre commerciale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+
+    <div class="topbar">
+      <p class="brand">0dyss3y<span>.</span></p>
+      <button data-menu-toggle>menu</button>
+    </div>
+    <aside class="sidebar">
+      <div>
+        <div class="avatar-mark">JK</div>
+        <p class="brand-name">Joël Ekoué Kouvahe</p>
+        <p class="brand-role">Cybersecurity Leader · Pentester · CTF Player · Community Builder</p>
+        <div class="social-row">
+          <a href="https://github.com/joelkouvahe" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+      <nav aria-label="Navigation principale">
+        <a href="index.html" class="" >Accueil</a>
+        <a href="projets.html" class="active" >Projets</a>
+        <a href="achievements.html" class="" >Parcours</a>
+        <a href="about.html" class="" >À propos</a>
+        <a href="mailto:kouvahejoel4@gmail.com">Contact</a>
+      </nav>
+      <div class="sidebar-block">
+        <h3>Domaines couverts</h3>
+        <div class="tag-grid">
+          <span class="tag">[AD]</span>
+          <span class="tag">[SIEM]</span>
+          <span class="tag">[PHISHING]</span>
+          <span class="tag">[RÉSEAU]</span>
+          <span class="tag">[CTF]</span>
+        </div>
+      </div>
+      <div class="sidebar-block">
+        <h3>Contact</h3>
+        <p class="sidebar-contact">
+          <a href="mailto:kouvahejoel4@gmail.com">kouvahejoel4@gmail.com</a><br>
+          Lomé, Togo
+        </p>
+      </div>
+      <p class="sidebar-foot">© 2026 — 0dyss3y</p>
+    </aside>
+  
+<main>
+
+    <a class="back-link" href="index.html" >&larr; retour aux projets</a>
+    <div class="article-header">
+      <div class="article-meta">
+        <span>25 mai 2022</span>
+        <span class="log-tag">[AD]</span>
+        <span>Projet — IPNET Institute</span>
+      </div>
+      <h1>Déploiement Active Directory : authentification centralisée pour un réseau d'entreprise</h1>
+      <p class="dek">Projet de première année à l'IPNET Institute : déployer une infrastructure Microsoft Active Directory complète en laboratoire virtualisé, la documenter de bout en bout, rédiger l'offre commerciale, et présenter une démo fonctionnelle à l'ingénieur superviseur.</p>
+    </div>
+    <article class="body">
+      <p><strong>Équipe :</strong> ASSIMTI Charles (chef de groupe), LANTSIGBLE Kodjo, ANAKPA Wiyao.<br>
+      <strong>Superviseur :</strong> M. Jonas YANKIKA, Ingénieur Senior, IPNET Institute.<br>
+      <strong>Scénario client :</strong> une institution fictive nommée <strong>LPRC</strong>, contractée via IPNET.</p>
+
+      <h2>Qu'est-ce qu'Active Directory, et pourquoi c'est important</h2>
+      <p>Active Directory est un service d'annuaire qui tourne sur Windows Server. Son rôle : donner à une organisation un point unique pour gérer tous les utilisateurs, postes et ressources du réseau. Sans lui, chaque machine a ses propres comptes locaux, ses propres politiques, son propre calendrier de mises à jour. Avec lui, on configure une fois et cela se propage partout.</p>
+      <p>Le socle d'authentification repose sur <strong>Kerberos</strong> : à la connexion, le poste contacte le contrôleur de domaine qui délivre un ticket (TGT), présenté ensuite à chaque service du réseau pour prouver l'identité, sans ressaisir le mot de passe. LDAP gère les recherches dans l'annuaire, DNS la résolution de noms entre services, RADIUS l'authentification WiFi et VPN.</p>
+      <p>Pour LPRC, le bénéfice est concret : un compte par personne, un mot de passe, un accès depuis n'importe quel poste du bâtiment ou en VPN depuis la maison. Les GPO déploient les configurations automatiquement sur tout le parc. L'accès aux dossiers partagés est contrôlé par appartenance à un groupe, pas par des permissions machine par machine. Les mises à jour Windows passent par WSUS, pour que l'équipe IT décide de ce qui est déployé et quand.</p>
+      <p>C'est un standard en entreprise, mais comprendre un schéma est une chose ; l'avoir construit — et cassé plusieurs fois — en est une autre.</p>
+
+      <h2>Architecture réseau</h2>
+      <p>Un contrôleur de domaine <strong>Windows Server 2016</strong> centralise AD DS, DNS, DHCP, WSUS et l'accès distant. Pour un déploiement de cette envergure en production, on séparerait généralement ces rôles. Pour ce projet, les regrouper était volontaire : cela rend visibles les dépendances entre rôles.</p>
+      <p>Les postes clients (Windows 10) rejoignent le domaine et reçoivent leur IP et DNS via DHCP. Toute la résolution de noms passe par le DNS du contrôleur de domaine — c'est pourquoi chaque client doit le pointer en DNS primaire. Si le DNS tombe, le domaine casse, l'authentification échoue, les GPO ne s'appliquent plus.</p>
+      <p>Infrastructure réseau : commutateur Cisco Catalyst pour le LAN, points d'accès Cisco pour le WiFi avec authentification 802.1x via RADIUS, pare-feu Cisco Firepower en périphérie. L'accès distant passe par VPN L2TP/IPSec, avec le rôle NPS sur le contrôleur de domaine gérant l'authentification RADIUS pour le WiFi et le VPN.</p>
+
+      <h2>Devis matériel (extrait)</h2>
+      <table>
+        <tr><th>Référence</th><th>Description</th><th>Qté</th></tr>
+        <tr><td>Cisco Catalyst C9200L-24P-4G-E</td><td>Switch PoE+ 24 ports, Network Advantage</td><td>1</td></tr>
+        <tr><td>HPE ProLiant ML30 Gen10 (P16929-421)</td><td>Serveur, E-2234, 16 Go RAM, 4 baies LFF</td><td>1</td></tr>
+        <tr><td>Windows Server 2016 Datacenter (P71-08671)</td><td>24 cœurs</td><td>1</td></tr>
+        <tr><td>Cisco Firepower 1010 (FPR1010-NGFW-K9)</td><td>Pare-feu NGFW, 8x GbE, jusqu'à 650 Mbps</td><td>1</td></tr>
+        <tr><td>Cisco C9115AX-EWC</td><td>Points d'accès WiFi, contrôleur embarqué</td><td>9</td></tr>
+        <tr><td>Câble Cat6 FTP (touret 1000m)</td><td>Câblage backbone</td><td>1</td></tr>
+        <tr><td>Panneau de brassage Cat6 24 ports</td><td>Brassage baie</td><td>1</td></tr>
+        <tr><td>Prises RJ45 Cat6 Legrand</td><td>Prises murales</td><td>30</td></tr>
+        <tr><td>Coffret 6U 19"</td><td>Baie réseau</td><td>1</td></tr>
+        <tr><td>Kaspersky Security Center 13</td><td>Gestion antivirus</td><td>1</td></tr>
+        <tr><td>PC tout-en-un (i7, 23.8", Win10)</td><td>Postes clients</td><td>10</td></tr>
+      </table>
+      <p><strong>Total (facture pro-forma) : 39 108 394 FCFA TTC</strong> (TVA 18% incluse). Conditions : 75% à la commande, 25% à la livraison. Délai : 6 semaines.</p>
+      <p>Le HPE ProLiant ML30 a été choisi car c'est un serveur tour milieu de gamme, abordable pour une institution de cette taille, déjà certifié pour Windows Server 2016. Le Cisco C9200L gère à la fois le PoE (pour alimenter les points d'accès) et un uplink SFP+ 4 ports pour une future extension fibre. Neuf points d'accès pour un bâtiment de cette taille n'est pas excessif : le 802.1x signifie que chaque connexion WiFi s'authentifie individuellement contre le contrôleur de domaine via RADIUS, donc couverture et capacité comptent.</p>
+
+      <h2>Déploiement en laboratoire</h2>
+      <h3>Environnement virtuel</h3>
+      <p>Le lab a tourné sous <strong>VMware Workstation Pro</strong>. Deux machines virtuelles : une pour Windows Server 2016 (nom d'hôte <code>SRV_PPE_AD</code>) et une pour Windows 10 (le client du domaine). Les deux connectées à un réseau virtuel personnalisé, <code>VMnet2</code>, en mode NAT, pour qu'elles puissent se joindre et accéder à internet sans entrer en conflit avec le réseau physique de la machine hôte.</p>
+      <p>Plage réseau : <code>10.0.254.0/24</code>. Le serveur a reçu une adresse statique : <code>10.0.254.17</code>, configuré pour utiliser lui-même comme serveur DNS — comportement correct pour un contrôleur de domaine. La VM Windows 10 était réglée pour obtenir une IP via DHCP mais utiliser <code>10.0.254.17</code> comme serveur DNS, ce qui lui permet ensuite de trouver et rejoindre le domaine.</p>
+
+      <h3>Installation AD DS et DNS</h3>
+      <p>Depuis le Gestionnaire de serveur, le rôle <strong>Active Directory Domain Services</strong> a été ajouté. DNS s'installe automatiquement avec. Une fois le rôle installé, le serveur a été promu contrôleur de domaine via l'assistant de configuration, avec création d'une nouvelle forêt et du domaine racine <code>ppe.local</code>.</p>
+      <p>Après la promotion, la machine redémarre. À partir de là, la session administrateur affiche le nom du domaine à l'écran de connexion, et la zone DNS <code>ppe.local</code> apparaît dans le Gestionnaire DNS avec les enregistrements auto-enregistrés du contrôleur de domaine.</p>
+
+      <h3>DHCP</h3>
+      <p>DHCP a été ajouté comme rôle séparé. Une nouvelle étendue a été créée : <strong>DHCP_POOL_AD</strong>, couvrant la plage <code>10.0.254.0/24</code>. Les options d'étendue définissent l'IP propre du serveur (<code>10.0.254.17</code>) comme passerelle par défaut et serveur DNS pour les clients.</p>
+
+      <h3>Utilisateurs, groupes et unités d'organisation</h3>
+      <p>Les unités d'organisation (OU) sont les conteneurs qui rendent les GPO utiles. Sans OU, les politiques ne peuvent s'appliquer qu'au niveau du domaine entier. Une OU <code>SERVICE COMMERCIAL</code> a été créée à la racine du domaine, contenant deux utilisateurs (<code>Jean ANALA</code>, comptable ; <code>Marie SOME</code>, secrétaire) et un groupe <code>Groupe Comptabilité</code> regroupant les deux.</p>
+      <p>Le groupe compte parce que les GPO et contrôles d'accès doivent cibler des groupes, pas des comptes individuels. Quand un nouveau comptable arrive, on l'ajoute au groupe et il hérite automatiquement de toutes les permissions et politiques associées, sans toucher aux GPO ni aux ACL eux-mêmes.</p>
+
+      <h3>Rejoindre le domaine</h3>
+      <p>Sur le poste Windows 10, le DNS a d'abord été pointé vers <code>10.0.254.17</code> — une étape souvent négligée qui fait perdre une heure de débogage si elle est oubliée. Avec le DNS confirmé fonctionnel, le domaine a été rejoint via les Propriétés système. Après redémarrage, l'écran de connexion Windows propose l'option « Autre utilisateur », et la connexion avec <code>ppe.local\comptable</code> fonctionne.</p>
+
+      <h3>Quatre GPO déployées</h3>
+      <p><strong>Fond d'écran imposé</strong> — un dossier partagé <code>DEPLOY</code> créé sur le serveur avec l'image en lecture pour les utilisateurs du domaine. La GPO <code>GPO_U_fondEcran</code>, liée à l'OU <code>SERVICE COMMERCIAL</code>, pointe vers le partage UNC. Un <code>gpupdate /force</code> côté client change le fond d'écran sans configuration locale.</p>
+      <p><strong>Blocage de l'invite de commandes</strong> — <code>GPO_U_CMD</code> désactive l'accès à <code>cmd.exe</code> pour les utilisateurs de l'OU. Mesure de durcissement standard pour le personnel non technique.</p>
+      <p><strong>Blocage du stockage USB</strong> — <code>GPO_U_USB</code> bloque toutes les classes de périphériques de stockage amovible. Une des mesures de prévention de fuite de données les plus courantes en entreprise, en particulier dans les secteurs réglementés.</p>
+      <p><strong>Déploiement logiciel automatique</strong> — un installeur MSI de Firefox ESR placé dans un partage <code>Applications</code>, déployé via une politique d'installation logicielle. Le <code>gpupdate /force</code> suivi d'un redémarrage déclenche l'installation automatiquement, sans intervention locale sur le poste.</p>
+
+      <h3>WSUS : gestion centralisée des mises à jour</h3>
+      <p>WSUS permet d'approuver, planifier et suivre les mises à jour Windows sur tout le domaine depuis une seule console. Deux groupes de machines créés : <code>Computers</code> et <code>Servers</code>. Trois GPO gèrent la configuration client : une GPO commune pointe Windows Update vers le serveur WSUS interne ; une GPO postes de travail bloque les redémarrages automatiques pendant les heures de bureau (8h-18h) ; une GPO serveurs applique une logique similaire avec des fenêtres de maintenance différentes.</p>
+
+      <h3>Accès distant VPN</h3>
+      <p>Le rôle <strong>Accès distant</strong> (VPN L2TP/IPSec) a été configuré avec NPS autorisant uniquement les membres du <code>Groupe Comptabilité</code>. Test de validation : la connexion avec le compte <code>comptable</code> a réussi. La connexion avec <code>secretaire</code> (même domaine, groupe différent) a été refusée au niveau NPS — l'authentification a réussi mais l'autorisation a échoué, exactement le comportement attendu.</p>
+
+      <h2>Validation des tests</h2>
+      <p>Le déploiement a été validé contre 10 tests d'acceptation définis dans le cahier de recettes, signés par le superviseur :</p>
+      <table>
+        <tr><th>#</th><th>Test</th><th>Résultat</th></tr>
+        <tr><td>1</td><td>Création de compte utilisateur avec date d'expiration</td><td class="pass">Réussi</td></tr>
+        <tr><td>2</td><td>Authentification WiFi via RADIUS (802.1x)</td><td class="pass">Réussi</td></tr>
+        <tr><td>3</td><td>Configuration client RADIUS et Ethernet 802.1x</td><td class="pass">Réussi</td></tr>
+        <tr><td>4</td><td>Authentification utilisateur via LDAP</td><td class="pass">Réussi</td></tr>
+        <tr><td>5</td><td>Gestion centralisée des mises à jour via WSUS</td><td class="pass">Réussi</td></tr>
+        <tr><td>6</td><td>Blocage du stockage USB via GPO</td><td class="pass">Réussi</td></tr>
+        <tr><td>7</td><td>Blocage d'accès à des ressources réseau spécifiques</td><td class="pass">Réussi</td></tr>
+        <tr><td>8</td><td>Accès distant via VPN IPSec</td><td class="pass">Réussi</td></tr>
+        <tr><td>9</td><td>Déploiement d'application centralisé (Firefox ESR)</td><td class="pass">Réussi</td></tr>
+        <tr><td>10</td><td>Fond d'écran personnalisé poussé via GPO</td><td class="pass">Réussi</td></tr>
+      </table>
+      <p>Les tests 2 et 3 (RADIUS/802.1x) ont été les plus délicats : il fallait configurer le point d'accès Cisco comme client RADIUS, le pointer vers le serveur NPS du contrôleur de domaine, et définir une politique réseau acceptant les requêtes d'authentification WiFi. Obtenir le bon secret partagé entre l'AP et NPS, et configurer la bonne méthode EAP, a demandé plusieurs itérations.</p>
+
+      <h2>Chronologie du projet</h2>
+      <table>
+        <tr><th>Phase</th><th>Contenu</th><th>Échéance</th></tr>
+        <tr><td>Étude des protocoles</td><td>Théorie DNS, DHCP, LDAP, Kerberos, RADIUS</td><td>13/05/2022</td></tr>
+        <tr><td>Conception de l'architecture</td><td>Topologie réseau, présentation au superviseur</td><td>26/06/2022</td></tr>
+        <tr><td>Déploiement en lab</td><td>Configuration en 6 étapes sur environnement VMware</td><td>03/11/2022</td></tr>
+        <tr><td>Documentation</td><td>Manuel de déploiement, offre commerciale, cahier de recettes</td><td>09/01/2023</td></tr>
+        <tr><td>Passation en production</td><td>Déploiement complet sur le réseau live d'IPNET</td><td>—</td></tr>
+      </table>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Déployer Active Directory à partir de zéro reste l'une des meilleures façons de comprendre l'authentification en entreprise. Lire sur Kerberos est une chose ; observer l'échange de tickets dans Wireshark en déboguant un échec de jointure de domaine en est une autre.</p>
+      <p>Ce qui m'a le plus marqué : à quel point tout dépend du DNS. Avant ce projet, je savais que le DNS comptait. Après avoir cassé deux fois l'authentification du domaine parce qu'un client utilisait le mauvais serveur DNS, j'ai compris différemment — le DNS n'est pas une infrastructure de support pour AD, il <em>est</em> AD.</p>
+      <p>Le volet commercial m'a aussi surpris — je ne pensais pas y trouver un intérêt. Rédiger le devis a demandé une vraie recherche sur les prix réels du matériel réseau en Afrique de l'Ouest, différents des prix européens. Une architecture techniquement parfaite sans proposition commerciale réaliste ne se déploie jamais.</p>
+      <p>Si je refaisais ce projet, je séparerais les rôles plus tôt : une fenêtre de maintenance WSUS qui redémarre le serveur ne devrait pas aussi couper l'authentification de tout le domaine.</p>
+    </article>
+    <div class="next-article">
+      <p class="label">projet suivant</p>
+      <a href="projet-apast-siem.html" >APAST : détection d'intrusion et traçage des sources d'attaque &rarr;</a>
+    </div>
+  
+</main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
