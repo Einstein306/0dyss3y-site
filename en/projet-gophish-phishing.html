@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gophish: phishing simulation — 0dyss3y</title>
+<meta name="description" content="Setting up a complete phishing simulation campaign with Gophish, from installation to results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="shell">
+
+    <div class="topbar">
+      <p class="brand">0dyss3y<span>.</span></p>
+      <button data-menu-toggle>menu</button>
+    </div>
+    <aside class="sidebar">
+      <div>
+        <div class="avatar-mark">JK</div>
+        <p class="brand-name">Joël Ekoué Kouvahe</p>
+        <p class="brand-role">Junior Network & Systems Administrator · Junior SOC Analyst · Network Pentester</p>
+        <div class="social-row">
+          <a href="https://github.com/joelkouvahe50" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="projets.html" class="active">Projects</a>
+        <a href="achievements.html">Journey</a>
+        <a href="about.html">About</a>
+        <a href="mailto:kouvahejoel4@gmail.com">Contact</a>
+      </nav>
+      <div class="sidebar-block">
+        <h3>Areas covered</h3>
+        <div class="tag-grid">
+          <span class="tag">[AD]</span>
+          <span class="tag">[SIEM]</span>
+          <span class="tag">[PHISHING]</span>
+          <span class="tag">[WEB]</span>
+          <span class="tag">[NETWORK]</span>
+          <span class="tag">[CTF]</span>
+        </div>
+      </div>
+      <div class="sidebar-block">
+        <h3>Contact</h3>
+        <p class="sidebar-contact">
+          <a href="mailto:kouvahejoel4@gmail.com">kouvahejoel4@gmail.com</a><br>
+          Lomé, Togo
+        </p>
+      </div>
+      <div class="sidebar-block">
+        <h3>Language</h3>
+        <div class="lang-switch">
+          <a href="../projet-gophish-phishing.html">FR</a>
+          <a href="projet-gophish-phishing.html" class="active">EN</a>
+        </div>
+      </div>
+      <p class="sidebar-foot">© 2026 — 0dyss3y</p>
+    </aside>
+
+<main>
+
+    <a class="back-link" href="index.html">&larr; back to projects</a>
+    <div class="article-header">
+      <div class="article-meta">
+        <span>March 24, 2025</span>
+        <span class="log-tag">[PHISHING]</span>
+        <span>Personal project — Red Team</span>
+      </div>
+      <h1>Gophish: setting up a phishing simulation campaign</h1>
+      <p class="dek">Gophish is an open-source phishing simulation platform: send realistic emails to defined targets, track who opens them, who clicks, who submits their credentials — then use that data for security awareness within an organization.</p>
+    </div>
+    <dl class="proj-summary">
+      <div><dt>Context</dt><dd>Fictitious company <strong>SNOW</strong>, target <strong>Jean LOU</strong> (financial analyst)</dd></div>
+      <div><dt>Objective</dt><dd>Test employees' reaction to a realistic phishing attempt</dd></div>
+      <div><dt>Tools</dt><dd>Gophish, SMTP, social engineering</dd></div>
+      <div><dt>Status</dt><dd><span class="badge badge-done">Completed — attack chain validated end to end</span></dd></div>
+    </dl>
+    <article class="body">
+      <p>This article details a full campaign: installation, configuration, execution and results.</p>
+
+      <h2>Attack scenario</h2>
+      <p>The fictitious company <strong>SNOW</strong>, a software vendor, wants to test how its employees react to a phishing attempt. The IT team runs an internal campaign with Gophish to simulate a realistic attack.</p>
+      <p>The target: <strong>Jean LOU</strong>, a financial analyst with access to sensitive data — exactly the profile a real attacker would target.</p>
+
+      <h2>Installing Gophish on Windows</h2>
+      <p>Gophish downloaded from the official GitHub releases page (<code>github.com/gophish/gophish/releases</code>), archive extracted, launched from the command prompt. The console displays the admin credentials and the local dashboard URL — worth noting before anything else.</p>
+
+      <h2>Logging in and getting familiar with the interface</h2>
+      <p>Opening the URL from the console, logging in with the displayed credentials. The first login forces a password change.</p>
+      <p>The interface has five sections:</p>
+      <ul>
+        <li><strong>Campaigns</strong> — launch and track phishing campaigns; pick a target group, an email template, a landing page and a sending profile, then launch</li>
+        <li><strong>Users &amp; Groups</strong> — manage targets, manually or via CSV import</li>
+        <li><strong>Email Templates</strong> — write the phishing email, convincing enough to trigger an action (click or credential entry); supports HTML, dynamic variables, and the <code>{{.URL}}</code> placeholder replaced with the real link at send time</li>
+        <li><strong>Landing Pages</strong> — the page reached after clicking, usually a clone of the impersonated site; Gophish can capture submitted credentials directly from this page</li>
+        <li><strong>Sending Profiles</strong> — the SMTP configuration; this is where a mail account is connected so Gophish can actually deliver the emails</li>
+      </ul>
+
+      <h2>Hands-on phase: campaign configuration</h2>
+      <h3>Users &amp; Groups</h3>
+      <p>In <strong>Users &amp; Groups</strong>, click <strong>New Group</strong>. Steps:</p>
+      <ol>
+        <li>Name the group</li>
+        <li>Enter each target's details: first name <strong>Jean</strong> (optional), last name <strong>LOU</strong> (optional), email address (required), position (optional)</li>
+        <li>Click <strong>Add</strong> — as many targets as needed</li>
+        <li>Click <strong>Save Changes</strong></li>
+      </ol>
+
+      <h3>Email template</h3>
+      <p>In <strong>Email Templates</strong>, click <strong>New Template</strong>. For this campaign, the email impersonates Facebook and invites the target to reset their password — the more credible the email, the higher the click probability.</p>
+      <ol>
+        <li><strong>Template name:</strong> <code>TEMPLATE SNOW</code></li>
+        <li><strong>Subject:</strong> <code>Facebook: Reset your password</code> — the subject must match the email body to stay credible</li>
+        <li><strong>Format:</strong> HTML, for a styled email that resembles a real service</li>
+        <li><strong>HTML content:</strong> the body of the phishing email</li>
+      </ol>
+      <p>The action link must use <code>{{.URL}}</code> — Gophish replaces it with the real landing page URL when the campaign is launched. Click <strong>Save Template</strong>.</p>
+
+      <h3>Landing page</h3>
+      <p>The landing page is the phishing page: where the target arrives after clicking, and where credentials are captured. In <strong>Landing Pages</strong>, click <strong>New Page</strong>.</p>
+      <ol>
+        <li>Name the landing page</li>
+        <li>Paste the HTML code — usually a cloned version of the impersonated site</li>
+        <li>Check <strong>Capture Submitted Data</strong> to log what the target submits</li>
+        <li>Check <strong>Capture Passwords</strong> to also store the password field</li>
+      </ol>
+      <p>Click <strong>Save Page</strong>.</p>
+
+      <h3>Sending Profile</h3>
+      <p>A sending profile is the SMTP configuration Gophish uses to deliver emails. In <strong>Sending Profiles</strong>:</p>
+      <ol>
+        <li><strong>Profile name:</strong> a label to identify this configuration</li>
+        <li><strong>Sending address (SMTP From):</strong> the address shown to the target — must be a valid account</li>
+        <li><strong>SMTP server:</strong> here <code>smtp.gmail.com:465</code></li>
+        <li><strong>Username:</strong> the Gmail address used for authentication</li>
+        <li><strong>Password:</strong> for Gmail, an <strong>App Password</strong> — regular account passwords no longer work for direct SMTP logins</li>
+      </ol>
+      <p>Before saving, a test email confirms the configuration. Click <strong>Save Profile</strong>.</p>
+
+      <h2>Launching the campaign</h2>
+      <p>In <strong>Campaigns</strong>, create a new campaign with six fields:</p>
+      <ol>
+        <li>Campaign name</li>
+        <li>Email template (created above)</li>
+        <li>Landing page (the phishing page)</li>
+        <li>URL (the IP address or hostname of the Gophish server — what <code>{{.URL}}</code> resolves to)</li>
+        <li>Sending profile</li>
+        <li>Target group (containing Jean LOU)</li>
+      </ol>
+      <p>Click <strong>Launch Campaign</strong>.</p>
+
+      <h2>Results</h2>
+      <p>After launch, Gophish tracks activity in real time. Moments later, the dashboard updates:</p>
+      <ul>
+        <li><strong>Email Sent</strong> — the phishing email delivered to the target</li>
+        <li><strong>Email Opened</strong> — the target opened the email (tracking pixel worked)</li>
+        <li><strong>Clicked Link</strong> — the target clicked the link</li>
+        <li><strong>Submitted Data</strong> — the target filled in and submitted the form on the landing page</li>
+      </ul>
+      <p>The detailed view shows exactly what Jean LOU entered: his Facebook credentials were captured. The simulation worked end to end.</p>
+
+      <div class="callout"><strong>What I learned:</strong> the entire attack chain worked without any technical exploit. No CVE, no zero-day — just an email credible enough to be clicked. The weakness here isn't the software stack, it's the person reading their inbox. That's the whole point of this kind of simulation: show what a phishing attack looks like from the inside, then work on behavior rather than on the system. Jean LOU knows now.</div>
+    </article>
+    <div class="next-article">
+      <p class="label">next project</p>
+      <a href="projet-lab-cisco.html">Cisco Lab: VLAN, Trunk, STP, EtherChannel, OSPF and ACL &rarr;</a>
+    </div>
+
+</main>
+</div>
+<script src="../app.js"></script>
+</body>
+</html>
