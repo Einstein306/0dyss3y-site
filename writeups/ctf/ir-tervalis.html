@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IR-2026-0047 — SOC Banque Centrale de Tervalis — 0dyss3y</title>
+<meta name="description" content="Writeup CTF DFIR : reconstitution complète d'une attaque de spear-phishing — VBA stomping, C2, exfiltration DNS, mapping MITRE ATT&CK — par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/ir-tervalis.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/ir-tervalis.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/ir-tervalis.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/ir-tervalis.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="IR-2026-0047 — SOC Banque Centrale de Tervalis — 0dyss3y">
+<meta property="og:description" content="DFIR : spear-phishing, VBA stomping, C2, exfiltration DNS, mapping MITRE ATT&CK.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/ir-tervalis.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="ir-tervalis.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/ir-tervalis.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / IR Tervalis</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="defensif">DFIR</span>
+          <span>Challenge DFIR — CTF 2026</span><span>·</span><span>Août 2026</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>IR-2026-0047 — Spear-phishing ciblé contre la Banque Centrale de Tervalis</h1>
+        <p class="lede">Investigation numérique complète pour le SOC fictif de la « Banque Centrale de Tervalis » : reconstitution d'une chaîne d'attaque de spear-phishing jusqu'au vol d'un jeton d'accès RTGS, à partir d'un courriel, d'une extraction DNS et d'une capture réseau.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Le SOC de la Banque Centrale de Tervalis (BCT) détecte un trafic sortant anormal depuis le poste d'un agent de règlement. L'analyse préliminaire pointe vers un spear-phishing ciblé : un courriel frauduleux usurpant un contact chez <strong>VARELCORP</strong> a été envoyé à l'agent. Trois artefacts sont fournis pour reconstituer la chaîne d'attaque complète et en attribuer l'origine :</p>
+      <ul>
+        <li><code>courriel.eml</code> — le courriel de phishing complet (en-têtes + pièce jointe <code>facture.docm</code>)</li>
+        <li><code>zone-dns.txt</code> — extraction DNS offline des domaines cités dans les en-têtes</li>
+        <li><code>capture.pcap</code> — capture réseau du poste de la victime, post-compromission</li>
+      </ul>
+
+      <h2>Reconnaissance</h2>
+      <p>Première étape : lire les en-têtes <code>Received:</code> du courriel du bas vers le haut pour retrouver le chemin réel du message, et comparer le <code>From:</code> affiché à la signature <strong>DKIM</strong> — c'est souvent là que se cache l'usurpation, puisque DKIM signe avec le <em>vrai</em> domaine émetteur.</p>
+
+      <h2>Démarche</h2>
+
+      <h3>Usurpation par homographe (IDN spoofing)</h3>
+      <p>Le <code>From</code>/<code>Return-Path</code> affiche <code>mateus.varga@varelcorp.var</code> — légitime en apparence. Mais la signature DKIM révèle <code>d=xn--varelcrp-s4a.var</code>. Décodage punycode : <strong>varelcörp.var</strong> — un domaine quasi indiscernable visuellement de <code>varelcorp.var</code> (substitution o → ö), confirmé par <code>zone-dns.txt</code> (enregistrement DKIM public et A record).</p>
+      <p>Les en-têtes <code>Received:</code> remontent ensuite jusqu'au relais externe ayant livré le message : <code>relay-mail.kalnet.kal</code>, confirmé par le PTR de la zone DNS et par le SPF du domaine homographe (<code>include:_spf.kalnet.kal</code>) — l'infrastructure de relais contrôlée par l'attaquant.</p>
+
+      <h3>VBA Stomping dans la pièce jointe</h3>
+      <p>La pièce jointe <code>facture.docm</code> contient un projet VBA à 4 modules. Le code source décompilé (algorithme MS-OVBA) est purement cosmétique — rien de malveillant. Mais la taille du <strong>p-code compilé</strong> est disproportionnée par rapport à ce code source anodin, et <code>vbaData.xml</code> révèle des noms de procédures qui ne correspondent pas au source visible.</p>
+      <p>Conclusion : le code source visible par les outils d'extraction statique a été remplacé par une version inoffensive, tandis que le p-code réellement exécuté par Word reste malveillant — une technique anti-forensique connue sous le nom de <strong>VBA Stomping</strong>.</p>
+
+      <h3>Extraction et déchiffrement du payload</h3>
+      <p>Le document cache deux blobs base64 dans <code>customXml/item1.xml</code> et <code>item2.xml</code>, qui forment un seul fichier une fois concaténés, chiffré par XOR répétitif sur 12 octets. En exploitant les zones de padding nul (où <code>0x00 XOR clé = clé</code>), la clé XOR se révèle en clair. Après déchiffrement : un exécutable PE32+ valide de 19 456 octets — le premier composant du malware, <code>tgsync.exe</code>.</p>
+
+      <h3>Comportement du dropper (stage 1)</h3>
+      <p>Des résidus de texte en clair dans le p-code du Module1 révèlent une vérification anti-sandbox (sortie silencieuse si moins de 2 cœurs CPU ou moins de 2 Go de RAM) — ce qui explique l'absence de trafic malveillant observée dans les premières captures faites sous ces seuils. Le binaire dépose un fichier cache, contacte son C2 via une requête <code>GET /health</code> dont l'en-tête personnalisé encode en Base32 le vrai chemin demandé (covert channel), puis télécharge un second composant.</p>
+
+      <h3>Stage 2 : l'implant complet</h3>
+      <p>Le second composant (25 088 octets, PE32+) construit dynamiquement un chemin dans <code>%LOCALAPPDATA%</code> se faisant passer pour le processus système légitime <strong>Windows Runtime Broker</strong> — technique de masquerading. Il synchronise son exécution via un mutex nommé, et télécharge sa configuration opérationnelle chiffrée en <strong>RC4</strong>, révélant l'adresse du serveur de commande (C2) et le domaine utilisé pour l'exfiltration.</p>
+
+      <h3>Exfiltration par tunnel DNS</h3>
+      <p>L'implant émet une série de requêtes DNS <strong>TXT</strong> vers des sous-domaines numérotés, chaque label encodant un fragment Base32. Concaténés puis déchiffrés en RC4, ils révèlent les identifiants du portail bancaire de l'agent <strong>et son jeton d'accès RTGS</strong> (Real-Time Gross Settlement) — le cœur des virements interbancaires critiques.</p>
+
+      <h2>Chaîne d'attaque</h2>
+      <div class="kill-chain">
+        <div class="kill-chain-step"><p class="phase">Accès initial</p><p class="technique">Spear-phishing, domaine homographe (IDN)</p><p class="mitre">T1566.001 / T1036</p></div>
+        <div class="kill-chain-step"><p class="phase">Exécution</p><p class="technique">Macro VBA AutoOpen, anti-sandbox</p><p class="mitre">T1204.002 / T1497.001</p></div>
+        <div class="kill-chain-step"><p class="phase">Évasion</p><p class="technique">VBA Stomping</p><p class="mitre">T1027.005</p></div>
+        <div class="kill-chain-step"><p class="phase">Commande &amp; contrôle</p><p class="technique">HTTP covert header, config RC4</p><p class="mitre">T1071.001 / T1132</p></div>
+        <div class="kill-chain-step"><p class="phase">Persistance</p><p class="technique">Masquerading RuntimeBroker.exe</p><p class="mitre">T1036.005 / T1547</p></div>
+        <div class="kill-chain-step"><p class="phase">Exfiltration</p><p class="technique">Tunnel DNS (TXT, Base32 + RC4)</p><p class="mitre">T1071.004 / T1048.003</p></div>
+        <div class="kill-chain-step"><p class="phase">Impact</p><p class="technique">Vol d'identifiants et de jeton RTGS</p><p class="mitre">T1555 / T1528</p></div>
+      </div>
+
+      <h2>Indicateurs de compromission (IOC)</h2>
+      <table class="brief">
+        <tr><th>Type</th><th>Valeur</th></tr>
+        <tr><td>Domaine phishing / C2 (homographe)</td><td><code>xn--varelcrp-s4a.var</code></td></tr>
+        <tr><td>Sous-domaine téléchargement stage 2</td><td><code>stage-01.xn--varelcrp-s4a.var</code></td></tr>
+        <tr><td>Sous-domaine exfiltration DNS</td><td><code>dns-sync.xn--varelcrp-s4a.var</code></td></tr>
+        <tr><td>Relais mail attaquant</td><td><code>relay-mail.kalnet.kal</code></td></tr>
+        <tr><td>SHA-256 stage 1 (tgsync.exe)</td><td><code>53f976d7…e1e15433</code></td></tr>
+        <tr><td>SHA-256 stage 2 (RuntimeBroker.exe)</td><td><code>0de6d6b8…7da4017e</code></td></tr>
+        <tr><td>Fichier de persistance</td><td><code>%LOCALAPPDATA%\Microsoft\Windows\RuntimeBroker.exe</code></td></tr>
+        <tr><td>Mutex</td><td><code>Global\Msk_9F3C7A21</code></td></tr>
+        <tr><td>Identifiant de campagne</td><td><code>MSK-CAMPAIGN-7F3A</code></td></tr>
+        <tr><td>Compte compromis</td><td><code>j.aterbe@bct.gov.trv</code> (poste BCT-WKS-07)</td></tr>
+      </table>
+
+      <h2>Flags (masqués)</h2>
+      <table class="brief">
+        <tr><th>#</th><th>Question</th><th>Flag</th></tr>
+        <tr><td>1</td><td>Domaine de l'envoyeur</td><td class="flag-masked">HLB2026{••••••••}</td></tr>
+        <tr><td>2</td><td>IP du serveur émetteur</td><td class="flag-masked">HLB2026{••••••••}</td></tr>
+        <tr><td>3</td><td>Technique anti-forensique</td><td class="flag-masked">HLB2026{••••••••}</td></tr>
+        <tr><td>4</td><td>Clé de déchiffrement du payload</td><td class="flag-masked">HLB2026{••••••••}</td></tr>
+        <tr><td>5</td><td>SHA-256 de l'exécutable</td><td class="flag-masked">HLB2026{••••••••}</td></tr>
+        <tr><td>6</td><td>Fichier déposé par la macro</td><td class="flag-masked">HLB{••••••••}</td></tr>
+        <tr><td>7</td><td>URL de téléchargement stage 2</td><td class="flag-masked">HLB2026{••••••••}</td></tr>
+        <tr><td>8</td><td>Domaine du canal caché (exfil)</td><td class="flag-masked">HLB2026{••••••••}</td></tr>
+        <tr><td>9</td><td>Adresse du serveur de commande</td><td class="flag-masked">HLB2026{••••••••}</td></tr>
+        <tr><td>10</td><td>Jeton d'accès dérobé</td><td class="flag-masked">HLB2026{••••••••}</td></tr>
+        <tr><td>11</td><td>Processus usurpé</td><td class="flag-masked">HLB2026{••••••••}</td></tr>
+        <tr><td>12</td><td>Mutex posé</td><td class="flag-masked">HLB2026{••••••••}</td></tr>
+      </table>
+
+      <h2>Solution</h2>
+      <p>La chaîne complète : un domaine homographe pour usurper un fournisseur de confiance → une macro VBA « stompée » pour tromper l'analyse statique → un dropper furtif (anti-sandbox, covert channel HTTP) → un implant masqué en processus système légitime → une exfiltration par tunnel DNS totalement invisible au niveau applicatif. Chaque étape a sa propre couche d'évasion, ce qui en fait un cas d'école pour l'investigation numérique multi-couches.</p>
+
+      <h2>Recommandations défensives</h2>
+      <ul>
+        <li>Blocage réseau immédiat des IOCs identifiés (domaines, IPs du bloc attaquant).</li>
+        <li>Révocation immédiate du jeton compromis et rotation des identifiants du compte touché.</li>
+        <li>Threat hunting ciblé sur le mutex et le faux processus système, hors de son emplacement légitime.</li>
+        <li>Filtrage DNS : détection des requêtes TXT à forte entropie et volumétrie inhabituelle (signature de tunneling DNS).</li>
+        <li>Sensibilisation anti-phishing ciblée sur la détection des domaines homographes (IDN).</li>
+        <li>Durcissement Office : désactivation des macros par défaut pour les documents externes (Mark of the Web).</li>
+      </ul>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Ce challenge m'a appris à ne jamais me fier à un seul indicateur de confiance (le <code>From:</code> affiché) quand d'autres signaux (DKIM, en-têtes <code>Received:</code>) peuvent le contredire. La technique de VBA Stomping était nouvelle pour moi : elle montre qu'un outil d'extraction statique classique peut afficher un faux négatif complet si l'on ne compare pas le code source décompilé à la taille réelle du p-code compilé. Et le tunnel DNS reste, encore aujourd'hui, l'un des canaux d'exfiltration les plus difficiles à détecter sans surveillance dédiée.</p>
+
+      <h2>Outils utilisés</h2>
+      <p>Analyse d'en-têtes email, décodage punycode, extraction OLE/VBA (MS-OVBA), analyse XOR/RC4 manuelle, inspection de capture réseau (PCAP), cartographie MITRE ATT&amp;CK.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

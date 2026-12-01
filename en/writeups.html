@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Writeups — 0dyss3y · Joël Ekoué Kouvahe</title>
-<meta name="description" content="Hack The Box (Airways Pro Lab) case studies by Joël Ekoué Kouvahe: attack chain, MITRE ATT&CK mapping, lessons and defensive recommendations.">
+<meta name="description" content="Hack The Box case studies and CTF writeups by Joël Ekoué Kouvahe (Shadowalker): attack chain, full approach, MITRE ATT&CK mapping, lessons and defensive recommendations.">
 <link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/en/writeups.html">
 <link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups.html">
 <link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups.html">
 <link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Writeups — 0dyss3y">
-<meta property="og:description" content="Hack The Box case studies: attack chain, MITRE ATT&CK, lessons and defensive recommendations.">
+<meta property="og:description" content="Hack The Box case studies and CTF writeups: full approach, MITRE ATT&CK, lessons and defensive recommendations.">
 <meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/en/writeups.html">
 <meta property="og:image" content="../assets/img/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -72,66 +72,179 @@
     <div class="container">
       <header>
         <h1>Writeups</h1>
-        <p class="lede">Case studies written from my Hack The Box penetration test reports — attack chain, MITRE ATT&amp;CK mapping, lessons and defensive recommendations. Not a step-by-step guide: no commands, no credentials, no reproducible procedure.</p>
+        <p class="lede">On one side, case studies written from my Hack The Box penetration test reports — never a step-by-step guide. On the other, my real CTF competition writeups, in full version (approach, commands, mistakes included), with flags masked so I don't spoil platforms that are still open.</p>
       </header>
 
-      <div class="card-grid">
-        <a class="card reveal" data-type="offensif" href="writeups/redeye.html">
-          <div class="card-meta">
-            <span>Hack The Box — Airways Pro Lab</span><span>·</span><span>Hard</span><span>·</span><span>11/15/2026</span>
-          </div>
-          <h3>RedEye</h3>
-          <p>Web + Active Directory — case study: web-based initial access, network pivot, Kerberoasting, directory replication abuse.</p>
-          <div class="tag-row"><span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="offensif">AD</span><span class="tag" data-type="offensif">KERBEROS</span></div>
-        </a>
-        <a class="card reveal" data-type="offensif" href="writeups/handler.html">
-          <div class="card-meta">
-            <span>Hack The Box — Airways Pro Lab</span><span>·</span><span>11/24/2026</span>
-          </div>
-          <h3>Handler</h3>
-          <p>Multi-server Active Directory — case study: directory permission abuse, certificates, cross-domain trust relationships.</p>
-          <div class="tag-row"><span class="tag" data-type="offensif">AD</span><span class="tag" data-type="offensif">ADCS</span><span class="tag" data-type="offensif">TRUST</span></div>
-        </a>
-        <a class="card reveal" data-type="offensif" href="writeups/takeoff.html">
-          <div class="card-meta">
-            <span>Hack The Box</span><span>·</span><span>11/01/2026</span>
-          </div>
-          <h3>Takeoff</h3>
-          <p>Linux web application — case study: "web to root" chain, SSTI, integrity bypass, container escape.</p>
-          <div class="tag-row"><span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="offensif">SSTI</span><span class="tag" data-type="offensif">CONTAINERS</span></div>
-        </a>
+      <div class="tabs-nav" role="tablist" aria-label="Writeup categories">
+        <button class="tab-btn" type="button" role="tab" data-tab="htb" aria-selected="true">HTB Case Studies</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="ctf" aria-selected="false">CTF</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="labs" aria-selected="false">Advanced Labs</button>
       </div>
 
-      <h2>Advanced labs</h2>
-      <p class="lede">Completed Hack The Box Mini Pro Labs — no published writeup for these labs, only the certificate and the domains covered.</p>
-      <div class="card-grid">
-        <div class="cert-card reveal">
-          <button class="cert-card-preview" type="button" data-lightbox-trigger="../assets/certs/mythical.webp" data-lightbox-alt="Preview of the Mythical certificate (Hack The Box)" aria-label="Enlarge the Mythical certificate preview">
-            <img src="../assets/certs/mythical.webp" alt="Preview of the Mythical certificate" width="1000" height="708" loading="lazy">
-          </button>
-          <div class="cert-card-body">
-            <div class="cert-card-meta">Hack The Box · Mini Pro Lab · completed 09/23/2026</div>
-            <h3>Mythical</h3>
-            <p>Enumeration · Active Directory (enumeration and attacks) · lateral movement · AD Certificate Services · local privilege escalation · situational awareness · MSSQL attacks · C2 operations</p>
-            <div class="cert-actions">
-              <a class="btn" href="certifications.html">Verify ↗</a>
+      <section class="tab-panel" data-tab-panel="htb">
+        <div class="card-grid">
+          <a class="card reveal" data-type="offensif" href="writeups/redeye.html">
+            <div class="card-meta">
+              <span>Hack The Box — Airways Pro Lab</span><span>·</span><span>Hard</span><span>·</span><span>11/15/2026</span>
+            </div>
+            <h3>RedEye</h3>
+            <p>Web + Active Directory — case study: web-based initial access, network pivot, Kerberoasting, directory replication abuse.</p>
+            <div class="tag-row"><span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="offensif">AD</span><span class="tag" data-type="offensif">KERBEROS</span></div>
+          </a>
+          <a class="card reveal" data-type="offensif" href="writeups/handler.html">
+            <div class="card-meta">
+              <span>Hack The Box — Airways Pro Lab</span><span>·</span><span>11/24/2026</span>
+            </div>
+            <h3>Handler</h3>
+            <p>Multi-server Active Directory — case study: directory permission abuse, certificates, cross-domain trust relationships.</p>
+            <div class="tag-row"><span class="tag" data-type="offensif">AD</span><span class="tag" data-type="offensif">ADCS</span><span class="tag" data-type="offensif">TRUST</span></div>
+          </a>
+          <a class="card reveal" data-type="offensif" href="writeups/takeoff.html">
+            <div class="card-meta">
+              <span>Hack The Box</span><span>·</span><span>11/01/2026</span>
+            </div>
+            <h3>Takeoff</h3>
+            <p>Linux web application — case study: "web to root" chain, SSTI, integrity bypass, container escape.</p>
+            <div class="tag-row"><span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="offensif">SSTI</span><span class="tag" data-type="offensif">CONTAINERS</span></div>
+          </a>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-tab-panel="ctf" id="ctf">
+        <h2 class="tab-panel-heading">My progression</h2>
+        <div class="progress-timeline">
+          <div class="progress-step"><span class="period">January 2026</span><p>Steganography, first challenges</p></div>
+          <div class="progress-step"><span class="period">March – May 2026</span><p>Reverse, web, pwn</p></div>
+          <div class="progress-step"><span class="period">Sep. – Nov. 2026</span><p>ECDSA crypto, advanced pwn, full DFIR</p></div>
+        </div>
+
+        <h2 class="tab-panel-heading">Featured</h2>
+        <div class="card-grid">
+          <a class="card reveal" data-type="defensif" href="writeups/ctf/ir-tervalis.html">
+            <div class="card-meta"><span>DFIR challenge — CTF 2026</span><span>·</span><span>August 2026</span></div>
+            <h3>IR-2026-0047 — Tervalis Central Bank SOC</h3>
+            <p>Full DFIR: spear-phishing, VBA stomping, C2, DNS exfiltration, MITRE ATT&amp;CK mapping.</p>
+          </a>
+          <a class="card reveal" data-type="offensif" href="writeups/ctf/chambre-compensation.html">
+            <div class="card-meta"><span>Ipnet CyberBattle</span><span>·</span><span>Medium</span></div>
+            <h3>Clearing House 1</h3>
+            <p>Crypto: ECDSA nonce reuse, private key recovery, proof of forgeability.</p>
+          </a>
+          <a class="card reveal" data-type="offensif" href="writeups/ctf/colilome.html">
+            <div class="card-meta"><span>Ipnet CyberBattle</span></div>
+            <h3>Parcel Tracking (ColiLomé)</h3>
+            <p>Pwn: unprotected format string, GOT overwrite on a non-PIE binary.</p>
+          </a>
+          <a class="card reveal" data-type="defensif" href="writeups/ctf/beacon.html">
+            <div class="card-meta"><span>Forensics challenge — CTF 2026</span><span>·</span><span>October 2026</span></div>
+            <h3>Beacon</h3>
+            <p>Forensics: PCAP analysis of a fragmented, multi-protocol C2 exfiltration channel.</p>
+          </a>
+          <a class="card reveal" data-type="offensif" href="writeups/ctf/woezon-bot-telegram.html">
+            <div class="card-meta"><span>Ipnet CyberBattle</span></div>
+            <h3>Woezon — Telegram bot</h3>
+            <p>Web: SQL injection in a Telegram bot, SQLite schema enumeration.</p>
+          </a>
+          <a class="card reveal" data-type="infra" href="writeups/ctf/cable-404ctf.html">
+            <div class="card-meta"><span>404CTF</span></div>
+            <h3>Cable</h3>
+            <p>Hardware / networking: decoding an NRZI signal into bits, then ASCII.</p>
+          </a>
+        </div>
+
+        <h2 class="tab-panel-heading">Catalog</h2>
+        <div class="filter-group">
+          <span class="filter-group-label">Category</span>
+          <div class="filter-bar" data-ctf-filter-group="categorie" role="group" aria-label="Filter by category">
+            <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter-btn" type="button" data-filter="pwn" aria-pressed="false">Pwn</button>
+            <button class="filter-btn" type="button" data-filter="reverse" aria-pressed="false">Reverse</button>
+            <button class="filter-btn" type="button" data-filter="web" aria-pressed="false">Web</button>
+            <button class="filter-btn" type="button" data-filter="crypto" aria-pressed="false">Crypto</button>
+            <button class="filter-btn" type="button" data-filter="stegano" aria-pressed="false">Stegano / Forensics</button>
+            <button class="filter-btn" type="button" data-filter="osint" aria-pressed="false">OSINT</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-group-label">Event</span>
+          <div class="filter-bar" data-ctf-filter-group="evenement" role="group" aria-label="Filter by event">
+            <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter-btn" type="button" data-filter="ipnet" aria-pressed="false">Ipnet CyberBattle</button>
+            <button class="filter-btn" type="button" data-filter="picoctf" aria-pressed="false">picoCTF</button>
+            <button class="filter-btn" type="button" data-filter="htb" aria-pressed="false">Hack The Box</button>
+            <button class="filter-btn" type="button" data-filter="fcsc" aria-pressed="false">FCSC</button>
+            <button class="filter-btn" type="button" data-filter="nicctf" aria-pressed="false">NICCTF</button>
+            <button class="filter-btn" type="button" data-filter="autre" aria-pressed="false">Other</button>
+          </div>
+        </div>
+
+        <div class="card-grid">
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="pwn" data-evenement="ipnet" href="writeups/ctf/secure-login.html"><h3>Secure Login</h3><p>Pwn</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="pwn" data-evenement="picoctf" href="writeups/ctf/picoctf-heap0.html"><h3>picoCTF heap0</h3><p>Pwn · picoCTF 2024</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="pwn" data-evenement="picoctf" href="writeups/ctf/picoctf-format-string-0.html"><h3>picoCTF format-string-0</h3><p>Pwn · picoCTF 2024</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="pwn" data-evenement="autre" href="writeups/ctf/poney-pwn.html"><h3>Poney</h3><p>Pwn</p></a>
+
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="reverse" data-evenement="ipnet" href="writeups/ctf/defi-des-evala.html"><h3>Le Défi des Evala</h3><p>Reverse · Ipnet CyberBattle</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="reverse" data-evenement="htb" href="writeups/ctf/htb-spookypass.html"><h3>HTB SpookyPass</h3><p>Reverse · Hack The Box</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="reverse" data-evenement="autre" href="writeups/ctf/inverse.html"><h3>Inverse</h3><p>Reverse</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="reverse" data-evenement="autre" href="writeups/ctf/rrrrreverrse.html"><h3>rrrrreverrse</h3><p>Reverse</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="reverse" data-evenement="autre" href="writeups/ctf/reverse-engineering.html"><h3>Reverse Engineering Challenge</h3><p>Reverse</p></a>
+
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="web" data-evenement="autre" href="writeups/ctf/legacy-vault.html"><h3>Legacy Vault</h3><p>Web · EthCTF (IDOR)</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="web" data-evenement="autre" href="writeups/ctf/mini-web-challenge.html"><h3>Mini Web Challenge</h3><p>Web (OTP bruteforce)</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="web" data-evenement="autre" href="writeups/ctf/easy-web-to-start.html"><h3>Easy Web to Start</h3><p>Web</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="web" data-evenement="nicctf" href="writeups/ctf/not3-ctf.html"><h3>Not3 CTF</h3><p>Web (XSS) · NICCTF</p></a>
+
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="crypto" data-evenement="fcsc" href="writeups/ctf/fcsc-adversarial.html"><h3>FCSC — AdveRSArial</h3><p>Crypto (RSA) · FCSC</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="crypto" data-evenement="autre" href="writeups/ctf/mysterious-symbols.html"><h3>Mysterious Symbols</h3><p>Crypto</p></a>
+
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="stegano" data-evenement="autre" href="writeups/ctf/tokyo-rev3enge.html"><h3>Tokyo Rev3enge</h3><p>Steganography</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="stegano" data-evenement="autre" href="writeups/ctf/nutata.html"><h3>Nutata</h3><p>Audio steganography</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="stegano" data-evenement="autre" href="writeups/ctf/rien-de-simple.html"><h3>Rien de simple</h3><p>Steganography</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="stegano" data-evenement="ipnet" href="writeups/ctf/gnonou.html"><h3>Gnɔŋou</h3><p>Steganography · Ipnet CyberBattle</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="stegano" data-evenement="ipnet" href="writeups/ctf/agb3tikor.html"><h3>Agb3tikor</h3><p>Steganography · Ipnet CyberBattle</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="stegano" data-evenement="ipnet" href="writeups/ctf/au-moins-ca.html"><h3>Au moins ça</h3><p>Steganography · Ipnet CyberBattle</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="stegano" data-evenement="ipnet" href="writeups/ctf/hidden-hidden-hidden.html"><h3>Hidden hidden hidden</h3><p>Steganography · Ipnet CyberBattle</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="stegano" data-evenement="ipnet" href="writeups/ctf/intelligent-dois-tu.html"><h3>Intelligent dois-tu !</h3><p>Steganography (QR code) · Ipnet CyberBattle</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="stegano" data-evenement="ipnet" href="writeups/ctf/find-me.html"><h3>Find Me</h3><p>Forensics (PDF analysis) · Ipnet CyberBattle</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="stegano" data-evenement="ipnet" href="writeups/ctf/a-mail-to-you.html"><h3>A Mail to You</h3><p>Forensics · Ipnet CyberBattle</p></a>
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="stegano" data-evenement="autre" href="writeups/ctf/catche-me.html"><h3>CATCHE.ME</h3><p>Forensics · Hackprole</p></a>
+
+          <a class="card reveal" data-type="offensif" data-ctf-card data-categorie="osint" data-evenement="nicctf" href="writeups/ctf/nicctf-namibie.html"><h3>NICCTF Namibia 2026</h3><p>OSINT · NICCTF Namibia 2026</p></a>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-tab-panel="labs">
+        <p class="lede">Completed Hack The Box Mini Pro Labs — no published writeup for these labs, only the certificate and the domains covered.</p>
+        <div class="card-grid">
+          <div class="cert-card reveal">
+            <button class="cert-card-preview" type="button" data-lightbox-trigger="../assets/certs/mythical.webp" data-lightbox-alt="Preview of the Mythical certificate (Hack The Box)" aria-label="Enlarge the Mythical certificate preview">
+              <img src="../assets/certs/mythical.webp" alt="Preview of the Mythical certificate" width="1000" height="708" loading="lazy">
+            </button>
+            <div class="cert-card-body">
+              <div class="cert-card-meta">Hack The Box · Mini Pro Lab · completed 09/23/2026</div>
+              <h3>Mythical</h3>
+              <p>Enumeration · Active Directory (enumeration and attacks) · lateral movement · AD Certificate Services · local privilege escalation · situational awareness · MSSQL attacks · C2 operations</p>
+              <div class="cert-actions">
+                <a class="btn" href="certifications.html">Verify ↗</a>
+              </div>
+            </div>
+          </div>
+          <div class="cert-card reveal">
+            <button class="cert-card-preview" type="button" data-lightbox-trigger="../assets/certs/puppet.webp" data-lightbox-alt="Preview of the Puppet certificate (Hack The Box)" aria-label="Enlarge the Puppet certificate preview">
+              <img src="../assets/certs/puppet.webp" alt="Preview of the Puppet certificate" width="1000" height="708" loading="lazy">
+            </button>
+            <div class="cert-card-body">
+              <div class="cert-card-meta">Hack The Box · Mini Pro Lab · completed 10/14/2026</div>
+              <h3>Puppet</h3>
+              <p>Enumeration · Active Directory (enumeration and attacks) · DevOps infrastructure exploitation · local privilege escalation · lateral movement · situational awareness · C2 operations</p>
+              <div class="cert-actions">
+                <a class="btn" href="certifications.html">Verify ↗</a>
+              </div>
             </div>
           </div>
         </div>
-        <div class="cert-card reveal">
-          <button class="cert-card-preview" type="button" data-lightbox-trigger="../assets/certs/puppet.webp" data-lightbox-alt="Preview of the Puppet certificate (Hack The Box)" aria-label="Enlarge the Puppet certificate preview">
-            <img src="../assets/certs/puppet.webp" alt="Preview of the Puppet certificate" width="1000" height="708" loading="lazy">
-          </button>
-          <div class="cert-card-body">
-            <div class="cert-card-meta">Hack The Box · Mini Pro Lab · completed 10/14/2026</div>
-            <h3>Puppet</h3>
-            <p>Enumeration · Active Directory (enumeration and attacks) · DevOps infrastructure exploitation · local privilege escalation · lateral movement · situational awareness · C2 operations</p>
-            <div class="cert-actions">
-              <a class="btn" href="certifications.html">Verify ↗</a>
-            </div>
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
 
     <dialog class="lightbox" data-lightbox aria-label="Enlarged certificate preview">
@@ -139,7 +252,8 @@
       <img src="" alt="">
     </dialog>
 
-    <footer class="site-footer"><div class="container"><p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Secondary navigation"><a href="articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
   </main>
 </div>
 <script src="../assets/js/main.js"></script>

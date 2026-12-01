@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden Hidden Hidden — 0dyss3y</title>
+<meta name="description" content="CTF writeup, Steganography: a flag split in two between an EXIF comment and a hidden text file extracted from the same JPEG — Ipnet CyberBattle, by 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/hidden-hidden-hidden.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/hidden-hidden-hidden.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/hidden-hidden-hidden.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/hidden-hidden-hidden.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Hidden Hidden Hidden — 0dyss3y">
+<meta property="og:description" content="Steganography: a flag split between EXIF metadata and a hidden text file.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/hidden-hidden-hidden.html">
+<meta property="og:image" content="../../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../../index.html">Home</a>
+      <a href="../../projets.html">Projects</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Journey</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../../writeups/ctf/hidden-hidden-hidden.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="hidden-hidden-hidden.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Hidden Hidden Hidden</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">STEGANOGRAPHY</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Author: Shadowalker</span>
+        </div>
+        <h1>Hidden Hidden Hidden</h1>
+        <p class="lede">A filename that repeats the word "hidden" three times is never an accident: this JPEG concealed a flag split in two, one half in an EXIF comment, the other in a text file extracted from the same spot.</p>
+      </header>
+
+      <h2>Context &amp; prompt</h2>
+      <p>The challenge provides a single file, <code>hidden.jpg</code>. The challenge's own name ("hidden hidden hidden") is a barely-veiled hint: hidden data must be sought, likely at several levels. Having already handled a similar approach on the <strong>Gnonou</strong> challenge, I directly reused the same methodology rather than starting from scratch.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>First instinct, as always with a suspicious image: run <code>exiftool</code> on it to examine the metadata.</p>
+      <pre><code>$ exiftool hidd*</code></pre>
+      <p>The <code>Comment</code> field of the EXIF metadata contains a string that immediately resembles the start of a flag in the <code>IPNET{...}</code> format — but truncated, with no closing brace. A flag cut off in the middle is no accident in a challenge named "hidden" three times over: whoever designed this challenge clearly wanted to force a search for a second layer.</p>
+
+      <h2>Approach</h2>
+      <p>The output of <code>exiftool</code> included a second piece of information: a hidden text file, extracted at the same time and dropped onto the desktop. Out of curiosity, I opened it — and found, as expected, the exact continuation of the fragment discovered in the EXIF comment, enough to reconstruct the full flag by gluing the two pieces end to end.</p>
+      <p>No extra tool was needed: the only thing that paid off here was discipline — not stopping at the first fragment found, and checking whether a second item (the companion text file) hadn't been silently generated alongside the image.</p>
+
+      <h2>Solution</h2>
+      <p>By gluing together the fragment from the EXIF comment and the one from the hidden text file, the full flag appears.</p>
+      <p class="flag-masked">Flag: IPNET{••••••••••••}</p>
+
+      <h2>What I take away from it</h2>
+      <ul>
+        <li><strong>Metadata is a goldmine</strong> — the <code>Comment</code> field in EXIF can hold crucial information; running <code>exiftool</code> should be a systematic reflex.</li>
+        <li><strong>Don't trust a file's appearance</strong> — an image can look perfectly normal while its size or companion content hides something else.</li>
+        <li><strong>Always explore several leads</strong> — even after finding a promising fragment with <code>exiftool</code>, it's still worth checking that no other steganography layer has been overlooked.</li>
+        <li><strong>Clues are often in the details</strong> — a filename repeated three times ("hidden hidden hidden") is a deliberate wink from the organizers, not a typo.</li>
+        <li><strong>Reuse past experience</strong> — having already solved a similar challenge (Gnonou) saved time by jumping straight to the right approach.</li>
+      </ul>
+      <p>In short, this challenge reminded me that the solution is sometimes simple, but that a rigorous methodology is still needed to miss nothing across the different steganography layers.</p>
+
+      <h2>Tools used</h2>
+      <p><code>exiftool</code>.</p>
+
+      <p class="signoff">This was Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Secondary navigation"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../../assets/js/main.js"></script>
+</body>
+</html>

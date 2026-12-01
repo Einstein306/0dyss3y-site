@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCSC — AdveRSArial — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Crypto : RSA avec facteurs premiers creux, factorisation polynomiale plutôt qu'entière — FCSC, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/fcsc-adversarial.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/fcsc-adversarial.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/fcsc-adversarial.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/fcsc-adversarial.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="FCSC — AdveRSArial — 0dyss3y">
+<meta property="og:description" content="Crypto : RSA avec facteurs premiers creux, factorisation polynomiale plutôt qu'entière.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/fcsc-adversarial.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="fcsc-adversarial.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/fcsc-adversarial.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / FCSC — AdveRSArial</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">CRYPTO</span>
+          <span>FCSC — AdveRSArial (Baby)</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>FCSC — AdveRSArial</h1>
+        <p class="lede">Un RSA « classique » dont le module <code>n</code> est anormalement creux en binaire — la signature d'une génération de nombres premiers maison, qui transforme une factorisation d'entier impossible en une simple factorisation de polynôme.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Catégorie Crypto, variante « Baby ». L'énoncé est volontairement ambigu : <em>« J'ai perfectionné mes connaissances sur RSA, mais je ne suis pas sûr que ma manière creuse de générer les nombres soit intelligente. Vous confirmez ? »</em> Trois valeurs sont fournies — <code>n</code>, <code>e = 65537</code> et <code>c</code> — mais aucun script de génération. Les indices sont uniquement textuels : « RSA » caché dans le nom « AdveRSArial », et le mot « creuse ».</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Première chose à vérifier, la taille de <code>n</code> :</p>
+      <pre><code>&gt;&gt;&gt; n.bit_length()
+1025</code></pre>
+      <p><code>n</code> fait environ 1025 bits, donc <code>p</code> et <code>q</code> font chacun environ 512 bits — rien d'anormal à ce stade. Les pistes classiques sont rapidement écartées : aucune collision trouvée après 200 000 itérations de l'attaque de Fermat (p et q proches), et aucun facteur premier inférieur à 200 000. Ces échecs sont attendus : la faiblesse n'est pas de cet ordre.</p>
+
+      <h2>Démarche</h2>
+      <h3>Le vrai indice : « creuse »</h3>
+      <p>En français, « creux/creuse » se traduit par <em>sparse</em> : peu de bits à 1. Un comptage sur la représentation binaire de <code>n</code> donne la réponse :</p>
+      <pre><code>&gt;&gt;&gt; bin(n).count('1'), n.bit_length()
+(49, 1025)</code></pre>
+      <p>Seulement 49 bits à 1 sur 1025 ! Un nombre de 1025 bits tiré aléatoirement en contiendrait environ 512. <code>n</code> est donc anormalement creux — ce qui n'est possible que si les facteurs <code>p</code> et <code>q</code> sont eux-mêmes creux (peu de puissances de 2 dans leur écriture binaire), et que leur produit ne génère pas trop de retenues (<em>carries</em>) lors de la multiplication. C'est la signature d'une génération de type <code>p = 2**511 + 2**a1 + ... + 1</code>, avec seulement quelques termes.</p>
+
+      <h3>L'attaque : factoriser un polynôme plutôt qu'un entier</h3>
+      <p>L'idée centrale : <code>n</code> en base 2 peut se lire comme un polynôme évalué en <code>x = 2</code> :</p>
+      <pre><code>n = somme(d_i * 2^i)   &lt;=&gt;   P(x) = somme(d_i * x^i),   n = P(2)</code></pre>
+      <p>Si <code>p</code> et <code>q</code> sont creux et qu'il n'y a pas (ou peu) de retenues lors de la multiplication binaire, alors la décomposition polynomiale de <code>n</code> est exactement le produit des décompositions polynomiales de <code>p</code> et <code>q</code> : <code>N(x) = P(x) · Q(x)</code>. Et là, un vrai raccourci algorithmique : factoriser un polynôme creux à coefficients entiers est infiniment plus facile que factoriser un grand entier — pas de crible, pas de courbes elliptiques, un simple algorithme de factorisation polynomiale suffit.</p>
+      <p><strong>Étape 1</strong> — reconstruire le polynôme de <code>n</code> à partir de ses bits :</p>
+      <pre><code>digits = []
+x = n
+while x:
+    digits.append(x & 1)
+    x >>= 1
+# digits[i] = 1 si le bit i de n est à 1
+# le polynôme est : sum(digits[i] * x**i)</code></pre>
+      <p><strong>Étape 2</strong> — factoriser ce polynôme sur les entiers, avec Sage :</p>
+      <pre><code>x = var('x')
+poly = sum(e * x**i for i, e in enumerate(Integer(n).digits(2)))
+poly.factor_list()</code></pre>
+      <p>Résultat :</p>
+      <pre><code>[(x^513 + x^348 + x^327 + x^313 + x^249 + x^212 + 1, 1),
+ (x^511 + x^494 + x^445 + x^359 + x^320 + x^49 + 1, 1)]</code></pre>
+      <p>Deux facteurs, chacun avec 7 termes — cohérent avec les 49 bits (7 × 7) comptés dans <code>n</code>, sans aucune collision de termes croisés.</p>
+      <p><strong>Étape 3</strong> — évaluer chaque facteur en <code>x = 2</code> pour retrouver <code>p</code> et <code>q</code> :</p>
+      <pre><code>p = (x**513 + x**348 + x**327 + x**313 + x**249 + x**212 + 1)(x=2)
+q = (x**511 + x**494 + x**445 + x**359 + x**320 + x**49 + 1)(x=2)
+
+assert p * q == n</code></pre>
+
+      <h2>Solution</h2>
+      <p>Avec <code>p</code> et <code>q</code> en main, le déchiffrement RSA redevient trivial :</p>
+      <pre><code>from sympy import isprime
+
+p_exps = [513, 348, 327, 313, 249, 212, 0]
+q_exps = [511, 494, 445, 359, 320, 49, 0]
+
+p = sum(1 &lt;&lt; i for i in p_exps)
+q = sum(1 &lt;&lt; i for i in q_exps)
+
+assert p * q == n
+assert isprime(p) and isprime(q)
+
+phi = (p - 1) * (q - 1)
+d = pow(e, -1, phi)
+m = pow(c, d, n)
+
+flag = m.to_bytes((m.bit_length() + 7) // 8, "big")
+print(flag)</code></pre>
+      <p class="flag-masked">Flag : FCSC{••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Un module RSA de taille « normale » ne garantit rien si la génération des facteurs premiers introduit une structure détectable — ici, une densité de bits anormalement faible. Lire <code>n</code> en binaire comme un polynôme plutôt que comme un entier change complètement la classe de difficulté du problème : la factorisation polynomiale (quasi triviale) remplace la factorisation entière (intraitable). Cette technique a toutefois une limite claire : elle ne fonctionne que si le produit binaire <code>p × q</code> ne génère quasiment aucune retenue, c'est-à-dire si <code>p</code> et <code>q</code> ne partagent aucun terme de puissance de 2 identique. Dans la variante plus difficile de ce challenge (« Kiddo »), les facteurs partagent des termes communs, ce qui casse cette factorisation directe et impose une recherche combinatoire bit par bit (type meet-in-the-middle).</p>
+
+      <h2>Outils utilisés</h2>
+      <p>Python (<code>sympy</code>), Sage (<code>factor_list</code> sur un polynôme entier), calcul algébrique manuel.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

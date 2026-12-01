@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Woezon — injection SQL dans un bot Telegram — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Web : injection SQL (UNION-based) sur SQLite via un bot Telegram de vente fictif — énumération de sqlite_master, pragma_table_info et extraction du flag, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/woezon-bot-telegram.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/woezon-bot-telegram.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/woezon-bot-telegram.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/woezon-bot-telegram.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Woezon — injection SQL dans un bot Telegram — 0dyss3y">
+<meta property="og:description" content="Web : injection SQL UNION-based sur SQLite via un bot Telegram, jusqu'à l'extraction du flag.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/woezon-bot-telegram.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="woezon-bot-telegram.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/woezon-bot-telegram.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Woezon bot Telegram</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">WEB</span>
+          <span>Challenge Web — CTF 2026</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Woezon — injection SQL dans un bot Telegram</h1>
+        <p class="lede">Un bot Telegram de vente fictif, Woezon, cache une injection SQL UNION-based dans sa commande <code>/buy</code> : de la détection d'une erreur révélatrice jusqu'à l'énumération complète de la base SQLite sous-jacente et l'extraction du flag.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Le point de départ est un UUID fourni en énoncé (<code>655ec97f-6059-4dd9-a6d5-80361f5b9791</code>). En suivant cette piste, je tombe sur une conversation impliquant Claude IA, puis sur un lien vers un bot Telegram : <code>t.me/woezon_bot</code>. Au lancement, le bot répond par un message d'accueil nominatif avec un solde virtuel et un petit menu :</p>
+      <pre><code>Bonjour Kouvahe Joël !
+Solde actuel : 1000
+
+/items - voir articles
+/balance - voir solde
+/buy - Acheter</code></pre>
+      <p>On comprend immédiatement qu'il s'agit d'un mini système d'achat adossé à une base de données côté serveur.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Je teste la commande <code>/buy</code> : le bot attend un identifiant ou un nom d'article. Par réflexe, j'essaie une valeur non numérique plutôt que l'identifiant attendu :</p>
+      <pre><code>/buy
+&gt; casque</code></pre>
+      <p>Le bot répond par une erreur révélatrice. C'est un signal d'alarme immédiat : cela indique que la valeur fournie est injectée <strong>directement</strong> dans une requête SQL, sans guillemets ni validation. Le serveur a vraisemblablement tenté d'exécuter quelque chose comme :</p>
+      <pre><code>SELECT * FROM items WHERE id = casque</code></pre>
+      <p>Au lieu de traiter <code>casque</code> comme une chaîne de caractères, la base de données a cherché une colonne portant ce nom — un comportement typiquement exploitable par injection SQL.</p>
+
+      <h2>Démarche</h2>
+
+      <h3>Étape 1 — Confirmer l'injection et compter les colonnes</h3>
+      <p>Pour confirmer la faille, j'injecte une structure <code>UNION SELECT</code> simple :</p>
+      <pre><code>6 UNION SELECT NULL,NULL,NULL</code></pre>
+      <p>Le bot répond sans erreur. Cela confirme deux choses : la requête sous-jacente retourne bien <strong>3 colonnes</strong>, et l'injection UNION fonctionne.</p>
+
+      <h3>Étape 2 — Identifier le moteur de base de données</h3>
+      <pre><code>6 UNION SELECT 1,2,sqlite_version()</code></pre>
+      <p>Le bot renvoie un numéro de version exploitable : la base de données est <strong>SQLite</strong>.</p>
+
+      <h3>Étape 3 — Énumérer la structure de la base</h3>
+      <p>SQLite expose sa structure via la table système <code>sqlite_master</code> :</p>
+      <pre><code>6 UNION SELECT 1,2,name FROM sqlite_master WHERE type='table'</code></pre>
+      <p>Parmi les tables listées, une attire immédiatement l'attention : <code>flags</code>.</p>
+
+      <h3>Étape 4 — Lister les colonnes de la table flags</h3>
+      <p>SQLite permet d'obtenir les colonnes d'une table avec la fonction table-valued <code>pragma_table_info()</code> :</p>
+      <pre><code>6 UNION SELECT 1,2,name FROM pragma_table_info('flags')</code></pre>
+      <p>La table <code>flags</code> contient au minimum deux colonnes : <code>id</code> et <code>flag</code>.</p>
+
+      <h3>Étape 5 — Extraction du flag</h3>
+      <p>La structure connue, il ne reste qu'à récupérer le contenu :</p>
+      <pre><code>6 UNION SELECT 1,2,flag FROM flags</code></pre>
+      <p>Le bot répond en affichant le contenu de la colonne <code>flag</code>.</p>
+
+      <h2>Solution</h2>
+      <p>La chaîne complète tient en cinq requêtes <code>UNION SELECT</code> envoyées comme identifiant d'article à la commande <code>/buy</code> : détection de l'injection par une entrée non numérique, comptage des colonnes, fingerprint du moteur SQLite, énumération de <code>sqlite_master</code> puis de <code>pragma_table_info('flags')</code>, et enfin lecture directe de la table <code>flags</code>.</p>
+      <p class="flag-masked">Flag : IPNET{••••••••••••••••••••••••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Ce challenge m'a surtout appris une démarche méthodique plutôt qu'une technique isolée : identifier le point d'injection (ici, le paramètre d'article de <code>/buy</code>), confirmer la faille avec une entrée inattendue, déterminer le nombre de colonnes via <code>UNION SELECT</code>, fingerprinter le moteur de base de données, énumérer les tables puis les colonnes, et enfin extraire les données sensibles. Dès qu'une application insère une donnée utilisateur directement dans une requête SQL sans validation ni requête préparée, la porte est ouverte — et les messages d'erreur renvoyés peuvent, à eux seuls, suffire à guider un attaquant de bout en bout. J'ai aussi découvert au passage les spécificités de SQLite exploitables en boîte noire : la table système <code>sqlite_master</code> et la fonction <code>pragma_table_info()</code>, qui permettent de cartographier toute la base sans accès direct au code source.</p>
+
+      <h2>Outils utilisés</h2>
+      <p>Client Telegram, payloads SQL manuels (<code>UNION SELECT</code>), fonctions système SQLite (<code>sqlite_master</code>, <code>sqlite_version()</code>, <code>pragma_table_info()</code>).</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

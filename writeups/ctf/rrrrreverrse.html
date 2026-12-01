@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rrrrreverrse — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Reverse : fichier texte cachant en réalité un fichier audio, code morse à décoder pour obtenir le flag — rrrrreverrse, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/rrrrreverrse.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/rrrrreverrse.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/rrrrreverrse.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/rrrrreverrse.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="rrrrreverrse — 0dyss3y">
+<meta property="og:description" content="Reverse : un fichier texte qui cache un fichier audio, un message en morse et un flag.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/rrrrreverrse.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="rrrrreverrse.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/rrrrreverrse.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / rrrrreverrse</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">REVERSE</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>rrrrreverrse</h1>
+        <p class="lede">Un simple fichier texte se révèle être un fichier audio caché, dont le contenu sonore n'est autre que du morse — une chaîne de déductions en cascade pour arriver au flag.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Énoncé minimaliste : « qu'est-ce que c'est ? Assez bizarre comme fichier ! » avec le format du flag attendu : <code>IPNET{xxxxxxxxxxxx}</code>. Un seul fichier fourni, sans extension explicite.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Première question à se poser face à un fichier inconnu : quel est son type réel ? La commande <code>file</code> indique qu'il s'agit d'un <strong>fichier texte</strong> — rien d'alarmant à première vue.</p>
+      <p>En l'ouvrant, le contenu affiche des caractères qui semblent bizarres, avec une particularité notable dans leur agencement. Un nouveau passage avec un outil d'identification de type de fichier confirme le doute : il s'agit en réalité d'un <strong>fichier audio caché dans un fichier texte</strong>.</p>
+
+      <h2>Démarche</h2>
+      <p>Pour confirmer qu'il s'agit bien d'un fichier audio et pouvoir l'écouter, le fichier texte est reconverti en binaire (les octets affichés en hexadécimal/texte sont réinjectés tels quels pour reconstituer un fichier <code>.wav</code> exploitable), puis ouvert avec un lecteur multimédia.</p>
+      <p>L'écoute confirme la présence d'un signal sonore particulier : il s'agit de <strong>morse</strong>. Pour décoder ce morse proprement plutôt qu'à l'oreille, il faut un outil dédié. Premier essai avec <strong>sox</strong> :</p>
+      <pre><code>$ sudo apt install sox</code></pre>
+      <p>Installation terminée, mais l'outil <code>sox</code> seul ne permet pas de décoder directement le morse en texte — il sert surtout à la manipulation du signal audio, pas à la transcription. Piste abandonnée au profit d'un outil capable de décoder le morse directement depuis un fichier <code>.wav</code> : <code>morse2ascii</code>.</p>
+      <pre><code>$ morse2ascii cleaned.wav
+MORSE2ASCII 0.2.1
+by Luigi Auriemma
+
+- open cleaned.wav
+  wave size       95560
+  format tag      1
+  channels        1
+  samples/sec:    8000
+  bits:           8
+
+- decoded morse data:
+••••••••••••••••••</code></pre>
+      <p>Le décodage automatique donne directement la charge utile du flag en clair dans le terminal (sortie masquée ci-dessus, car elle correspond mot pour mot au contenu du flag).</p>
+
+      <h2>Solution</h2>
+      <p>En recomposant le flag dans son format attendu (<code>IPNET{...}</code>) autour du texte décodé du morse :</p>
+      <p class="flag-masked">Flag : IPNET{••••••••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Ne jamais se fier à l'extension ni au premier verdict de <code>file</code> sans creuser : un « fichier texte » peut très bien être un conteneur déguisé pour un fichier audio. La chaîne de déductions typique d'un challenge de stéganographie/reverse mêlée — identification de type, reconstruction binaire, écoute, puis décodage morse — illustre bien qu'il faut changer d'outil dès qu'un premier choix (ici <code>sox</code>) ne convient pas à la tâche précise recherchée.</p>
+
+      <h2>Outils utilisés</h2>
+      <p><code>file</code>, conversion hexadécimal/binaire, lecteur audio, <code>sox</code> (écarté), <code>morse2ascii</code>.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

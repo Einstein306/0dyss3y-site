@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy Vault — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Web : falsification d'un cookie de session Flask et exploitation d'un IDOR exposé via un en-tête de réponse personnalisé — EthCTF, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/legacy-vault.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/legacy-vault.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/legacy-vault.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/legacy-vault.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Legacy Vault — 0dyss3y">
+<meta property="og:description" content="Web : falsification de cookie de session Flask et exploitation d'un IDOR — EthCTF.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/legacy-vault.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="legacy-vault.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/legacy-vault.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Legacy Vault</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">WEB</span>
+          <span>EthCTF</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Legacy Vault</h1>
+        <p class="lede">Une analyse de sécurité classique sur un site web : création de compte, puis décorticage du cookie de session Flask à la main. Falsifier un simple identifiant dans ce cookie suffit à faire apparaître, dans les en-têtes de la réponse, la route d'export de fichiers qui donnera accès au flag.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Dans le cadre d'une analyse de sécurité sur un site web mis à disposition, la première étape a consisté à créer un compte utilisateur valide, puis à se connecter avec les identifiants nouvellement créés afin d'explorer l'environnement de manière plus approfondie et d'identifier d'éventuelles failles.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Première idée après connexion : inspecter le code du dashboard. L'analyse de cet élément a permis de mieux comprendre le format utilisé par l'API du site — mais ce format diffère de celui de l'endpoint identifié au début de l'analyse, ce qui montre que l'application utilise probablement plusieurs méthodes ou chemins pour traiter les requêtes.</p>
+      <p>Cette différence a conduit à s'intéresser au cookie de session créé après la connexion, pour voir quelles informations il contient et comprendre comment il fonctionne.</p>
+
+      <h2>Démarche</h2>
+      <p>Pour décoder le contenu du cookie de session, l'outil <code>flask-unsign --decode</code> a été utilisé. Ce choix vient du fait que le début du cookie, notamment la chaîne <code>eJx...</code>, indique qu'il s'agit très probablement d'un cookie de session généré par Flask (framework Python) — une signature caractéristique du contenu compressé/encodé en base64 utilisé par <code>itsdangerous</code>, la bibliothèque de signature de session de Flask.</p>
+      <pre><code>$ flask-unsign --decode --cookie "&lt;cookie_de_session&gt;"</code></pre>
+      <p>Cette étape a permis d'analyser les données stockées dans la session et de mieux comprendre le fonctionnement de l'application. L'étape suivante a consisté à tenter une attaque de type <strong>IDOR</strong> (Insecure Direct Object Reference) afin de vérifier si l'application contrôle correctement les autorisations d'accès aux ressources, via Burp Suite pour intercepter et modifier les requêtes.</p>
+      <p>Avant de commencer les tests, l'identifiant contenu dans le cookie de session a été modifié à l'aide de <code>flask-unsign --sign</code>, ce qui permet de générer un nouveau cookie <strong>valide</strong> (signature recalculée) mais avec un identifiant différent, afin d'observer le comportement de l'application face à une tentative d'accès non autorisé :</p>
+      <pre><code>$ flask-unsign --sign --cookie "{'user_id': &lt;autre_id&gt;, ...}" --secret "&lt;secret_si_connu_ou_bruteforce&gt;"</code></pre>
+      <p>Le cookie falsifié a ensuite été injecté dans Burp Suite, en remplaçant le cookie de session d'origine dans la requête interceptée.</p>
+      <p>Résultat de cette requête : une redirection — mais dans les en-têtes de la <strong>réponse</strong>, un élément particulier attire l'attention : un en-tête personnalisé <code>X-Tools: /tools/export?file=</code>, qui semble pointer vers une fonctionnalité d'exportation de fichiers. Tentative d'accès direct à cette route :</p>
+      <pre><code>GET /tools/export?file= HTTP/1.1</code></pre>
+      <p>Le serveur indique qu'il manque le paramètre <code>file</code>, et fournit en exemple un nom de fichier : <code>flag_encrypted.bin</code>. Tentative d'accès avec ce nom en valeur du paramètre :</p>
+      <pre><code>GET /tools/export?file=flag_encrypted.bin HTTP/1.1</code></pre>
+
+      <h2>Solution</h2>
+      <p>La requête vers <code>/tools/export?file=flag_encrypted.bin</code> renvoie directement le flag : la route d'export de fichiers ne vérifie ni l'identité ni les droits de l'utilisateur courant sur la ressource demandée — un IDOR classique, découvert ici via un en-tête de réponse non filtré plutôt qu'une énumération directe d'URL.</p>
+      <p class="flag-masked">Flag : EthCTF{••••••••••••••••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Un cookie de session Flask signé reste falsifiable dès que le secret de signature est faible, connu, ou absent de la vérification côté serveur pour la ressource visée : décoder puis re-signer un cookie avec <code>flask-unsign</code> est souvent plus rapide qu'une énumération d'identifiants côté interface. Et une route sensible révélée dans un en-tête de réponse personnalisé (<code>X-Tools</code> ici) mérite toujours d'être testée directement, même sans lien visible dans l'interface — une fonctionnalité « cachée » n'est jamais une fonctionnalité protégée.</p>
+
+      <h2>Outils utilisés</h2>
+      <p><code>flask-unsign</code> (<code>--decode</code>, <code>--sign</code>), Burp Suite (interception et modification de requêtes), outils de développement du navigateur.</p>
+
+      <p class="signoff">C'était Shadowalker pour ses débuts en web…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

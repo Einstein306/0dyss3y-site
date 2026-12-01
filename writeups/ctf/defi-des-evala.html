@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Défi des Evala — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Reverse : interposition de symboles via LD_PRELOAD pour détourner une bibliothèque partagée C++ et contourner deux rituels truqués — Ipnet CyberBattle, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/defi-des-evala.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/defi-des-evala.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/defi-des-evala.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/defi-des-evala.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Le Défi des Evala — 0dyss3y">
+<meta property="og:description" content="Reverse : interposition de symboles via LD_PRELOAD sur une bibliothèque partagée — Ipnet CyberBattle.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/defi-des-evala.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="defi-des-evala.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/defi-des-evala.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Le Défi des Evala</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">REVERSE</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Le Défi des Evala</h1>
+        <p class="lede">Un « terminal des guerriers Evala » impose trois rituels pour devenir Grand Champion. Deux d'entre eux sont mathématiquement truqués par conception dans une bibliothèque partagée — la solution n'est pas de deviner la bonne saisie, mais de détourner le comportement de la bibliothèque elle-même via <code>LD_PRELOAD</code>.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Le challenge met en scène un terminal des guerriers Evala : pour devenir Grand Champion, il faut réussir 3 rituels successifs (une incantation à code OTP, une offrande dont la valeur doit égaler un prix, et un serment). L'énoncé donne un indice clair sur la méthode attendue : « instrumenter le binaire et sa bibliothèque sacrée ». Cible : <code>evala_arena</code> (ELF PIE) + <code>libevala.so</code>.</p>
+
+      <h2>Reconnaissance</h2>
+      <pre><code>$ file evala_arena libevala.so
+evala_arena:  ELF 64-bit LSB pie executable, x86-64, not stripped
+libevala.so:  ELF 64-bit LSB shared object, x86-64, not stripped
+
+$ readelf -d evala_arena | grep NEEDED
+ (NEEDED) Shared library: [libevala.so]
+ (NEEDED) Shared library: [libstdc++.so.6]
+ ...</code></pre>
+      <p>Le binaire principal est en C++ (symboles <code>std::</code> visibles) et dépend d'une bibliothèque « maison », <code>libevala.so</code>, qui exporte 3 fonctions :</p>
+      <pre><code>$ nm -D --defined-only libevala.so
+_Z18generer_code_otpi        -> generer_code_otp(int)
+_Z17valider_offrandeiii      -> valider_offrande(int, int, int)
+_Z17verifier_initiatiPKc     -> verifier_initiation(char const*)</code></pre>
+      <p>PIE actif (adresses randomisées à chaque exécution) et RELRO partielle (GOT inscriptible) — pas que ça serve directement ici, la voie choisie est plus simple.</p>
+
+      <h2>Démarche</h2>
+      <h3>Rituel 1 — l'incantation (code OTP)</h3>
+      <pre><code>// libevala.so
+int generer_code_otp(int x) { return x; }   // identité pure</code></pre>
+      <pre><code>srand(time(NULL) ^ getpid());
+...
+int r = rand();
+int code = (r % 100000) + 100000;   // "OTP" a 6 chiffres, entre 100000 et 199999
+generer_code_otp(code);             // appel effectué...
+...
+cin >> saisie;
+if (saisie == code) { /* succès */ }  // ...mais la comparaison utilise `code` directement, jamais le retour de l'appel !</code></pre>
+      <p>Piège révélateur : l'appel à <code>generer_code_otp()</code> est un pur point d'observation, son retour n'est jamais consommé par la logique de comparaison. Impossible à deviner statiquement (seed dépendante du temps et du PID), mais l'appel de fonction est là, dans une bibliothèque externe — donc <strong>interposable</strong>.</p>
+
+      <h3>Rituel 2 — l'offrande</h3>
+      <pre><code>// libevala.so
+int valider_offrande(int mode, int prix, int solde) {
+    return (mode == 1) && (solde >= prix);
+}</code></pre>
+      <pre><code>valider_offrande(1, /*prix=*/1000000, /*solde=*/10);</code></pre>
+      <p>Les deux valeurs sont codées en dur. Aucune saisie utilisateur n'influence ni le solde ni le prix (le programme ne fait que lire une entrée jetée à la poubelle avant l'appel). Par le chemin normal, ce rituel est <strong>mathématiquement impossible</strong> à réussir : <code>10 &gt;= 1000000</code> est toujours faux. La seule issue est de changer le comportement de la fonction elle-même.</p>
+
+      <h3>Rituel 3 — le serment</h3>
+      <pre><code>// libevala.so
+bool verifier_initiation(const char* s) {
+    if (strlen(s) != 64) return false;
+    if (s[0] != 'E') return false;
+    return s[63] == 'Z';
+}</code></pre>
+      <p>Aucun piège ici : une chaîne de 64 caractères commençant par <code>E</code> et finissant par <code>Z</code> suffit, le contenu intermédiaire est libre.</p>
+
+      <h3>Stratégie — instrumentation via LD_PRELOAD</h3>
+      <p>Les rituels 1 et 2 ne se résolvent pas en trouvant la bonne entrée clavier — ils se résolvent en modifiant le comportement de <code>libevala.so</code> au chargement. <code>LD_PRELOAD</code> permet l'interposition de symboles : une bibliothèque chargée en premier peut réexporter les mêmes noms de fonctions et prendre le pas sur celles de <code>libevala.so</code>.</p>
+      <p>La lib de hook en C réutilise exactement les noms de symboles mangés du binaire (<code>_Z18generer_code_otpi</code>, <code>_Z17valider_offrandeiii</code>) comme noms de fonctions C — pas besoin de reproduire le mangling C++, juste de le recopier tel quel :</p>
+      <pre><code>#include &lt;stdio.h&gt;
+
+// Rituel 1 : on laisse passer la valeur inchangée, mais on la fuit
+// (c'est le seul point d'observation du code secret).
+int _Z18generer_code_otpi(int x) {
+    fprintf(stderr, "[HOOK] generer_code_otp(%d)\n", x);
+    return x;
+}
+
+// Rituel 2 : on force le succès quels que soient les arguments réels.
+int _Z17valider_offrandeiii(int mode, int prix, int solde) {
+    fprintf(stderr, "[HOOK] valider_offrande(%d,%d,%d) -&gt; forcage\n",
+            mode, prix, solde);
+    return 1;
+}</code></pre>
+      <pre><code>$ gcc -shared -fPIC -o hook_evala.so hook_evala.c
+$ LD_PRELOAD=./hook_evala.so ./evala_arena</code></pre>
+      <p>Le rituel 1 devient trivial : le code secret apparaît sur stderr avant même que le programme ne le demande. Le rituel 2 réussit systématiquement. Le rituel 3 se résout par script (<code>'E'</code> + 62 caractères quelconques + <code>'Z'</code>).</p>
+
+      <h3>Script final</h3>
+      <pre><code>from pwn import *
+import re, os
+
+env = os.environ.copy()
+env['LD_PRELOAD'] = './hook_evala.so'
+p = process('./evala_arena', env=env)
+
+# Rituel 1 : recuperer le code fuite par le hook
+p.recvuntil(b'OTP'); p.recvuntil(b': ')
+otp = None
+for _ in range(50):
+    line = p.recvline(timeout=1)
+    m = re.search(rb'generer_code_otp\((\d+)\)', line)
+    if m:
+        otp = m.group(1)
+        break
+p.sendline(otp)
+
+# Rituel 2 : le hook force deja le succes, on presse juste Entree
+p.recvuntil(b'Entr', timeout=3)
+p.sendline(b'')
+
+# Rituel 3 : 64 caracteres, E...Z
+p.recvuntil(b'serment', timeout=3)
+p.sendline(b'E' + b'X' * 62 + b'Z')
+
+print(p.recvall(timeout=5).decode(errors='replace'))</code></pre>
+
+      <h2>Solution</h2>
+      <p>Les trois rituels validés, le terminal proclame le joueur Grand Champion Evala de Kara et délivre la relique sacrée :</p>
+      <p class="flag-masked">Flag : IPNET{••••••••••••••••••••••••••••••••}</p>
+      <p>Bonus — extraction 100% statique : en creusant <code>print_victory_flag()</code>, la fonction ne fait en réalité que dé-XORer (clé fixe, un simple XOR octet-à-octet) des octets codés en dur dans <code>.rodata</code> et les afficher un par un. Le flag est donc extractible sans exécuter le binaire, juste en lisant les données et en appliquant le XOR (octets exacts omis ici, conformément à la règle de masquage des flags). Les deux méthodes — instrumentation dynamique et extraction statique — convergent vers le même flag, ce qui confirme la résolution.</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Ce challenge illustre bien la différence entre reverse statique et instrumentation dynamique : le rituel 3 se résout à la main, le rituel 1 exige d'observer un appel de fonction dont le retour est pourtant inutilisé (leurre classique), et le rituel 2 est délibérément impossible à réussir sans modifier le comportement de la bibliothèque — un rappel que faire confiance à une lib externe (ici sans vérification d'intégrité ni <code>RTLD_NOW</code>/pinning) expose à l'interposition de symboles via <code>LD_PRELOAD</code>.</p>
+      <p><strong>Enseignement côté défense :</strong> ne jamais faire reposer une logique de sécurité sur une bibliothèque partagée chargée dynamiquement sans contrôle d'intégrité (signature, <code>dlopen</code> avec chemin absolu et vérification de hash, liaison statique des fonctions sensibles) — <code>LD_PRELOAD</code> et l'interposition de symboles restent une des primitives d'instrumentation/détournement les plus simples sous Linux.</p>
+
+      <h2>Outils utilisés</h2>
+      <p><code>file</code>, <code>readelf</code>, <code>nm</code>, <code>gcc</code>, <code>LD_PRELOAD</code>, Python/<code>pwntools</code> (<code>process</code>, <code>recvuntil</code>, <code>recvline</code>).</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

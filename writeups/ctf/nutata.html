@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nutata — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Stéganographie : analyse spectrographique d'un fichier audio pour révéler un flag dissimulé visuellement dans les fréquences — Nutata, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/nutata.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/nutata.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/nutata.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/nutata.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Nutata — 0dyss3y">
+<meta property="og:description" content="Stéganographie audio : lecture d'un flag dissimulé dans un spectrogramme.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/nutata.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="nutata.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/nutata.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Nutata</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">STÉGANOGRAPHIE</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Nutata</h1>
+        <p class="lede">Un simple fichier <code>.wav</code> qui cache son flag non pas dans ses données binaires, mais directement dessiné dans son spectrogramme — à condition de savoir où et comment regarder.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Le fichier fourni, <code>nutata.wav</code>, porte l'extension <code>.wav</code> : un format audio. Aucune autre indication n'est donnée — il faut d'abord confirmer la nature réelle du fichier avant de pouvoir l'analyser correctement.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Identifier précisément le type de fichier est la première étape. Pour un <code>.wav</code>, deux outils se distinguent :</p>
+      <ul>
+        <li><strong>Sonic Visualiser</strong> : permet d'explorer un fichier audio et d'y appliquer des filtres, notamment un spectrogramme.</li>
+        <li><strong>Audacity</strong> : logiciel pratique pour manipuler et examiner le son.</li>
+        <li><strong>WavSteg</strong> : utile pour extraire des données dissimulées via la technique du LSB (<em>Least Significant Bit</em>), par exemple avec <code>stegolsb wavsteg -r -i mon_fichier.wav -o output.txt -n 1 -b 1000</code>.</li>
+      </ul>
+
+      <h2>Démarche</h2>
+      <p>Ouverture du fichier dans <strong>Sonic Visualiser</strong> (<code>File &gt; Open</code> ou <code>Ctrl+O</code>), puis affichage d'un spectrogramme via <code>Pane &gt; Add Spectrogram</code> (ou raccourci <code>g</code>).</p>
+      <p>Un spectrogramme est une représentation graphique d'un signal audio illustrant l'évolution des fréquences dans le temps : l'axe horizontal représente le temps (en secondes), l'axe vertical les fréquences (en Hz, des graves aux aigus), et la couleur/intensité l'amplitude du signal à un instant donné (plus la couleur est vive, plus le son est puissant à cette fréquence).</p>
+      <p>Hypothèse de travail : le flag est dissimulé visuellement dans le spectrogramme de <code>nutata.wav</code>. Après génération de la représentation, un texte apparaît effectivement, dessiné dans les fréquences, au format attendu du challenge (<code>IPNET{...}</code>). Un zoom et un réajustement de l'affichage (contraste, échelle de fréquence) permettent de rendre le texte pleinement lisible.</p>
+      <p><strong>Remarque de publication :</strong> le spectrogramme affiche le flag en toutes lettres de façon directement lisible. Pour cette raison, la capture d'écran correspondante n'est volontairement pas reproduite dans ce writeup — seule la méthode est détaillée.</p>
+
+      <h2>Solution</h2>
+      <p>Une fois le spectrogramme suffisamment zoomé et ajusté, le flag se lit directement dans le dessin des fréquences, sans nécessiter d'extraction binaire supplémentaire.</p>
+      <p class="flag-masked">Flag : IPNET{••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <ul>
+        <li>Un fichier <code>.wav</code> doit systématiquement être étudié comme un format audio à part entière, avec les outils adaptés (Sonic Visualiser, Audacity).</li>
+        <li>Un spectrogramme représente les fréquences dans le temps, et des informations — y compris du texte lisible — peuvent y être directement dissimulées visuellement, sans passer par un encodage binaire caché.</li>
+        <li>Avant de se lancer dans une extraction LSB complexe (<code>WavSteg</code>), il vaut la peine de vérifier si l'information n'est pas simplement visible « à l'œil nu » dans la bonne représentation du signal.</li>
+        <li>Zoomer et ajuster l'affichage (contraste, échelle) est parfois toute la difficulté technique du challenge.</li>
+      </ul>
+
+      <h2>Outils utilisés</h2>
+      <p>Sonic Visualiser (spectrogramme), Audacity, WavSteg / <code>stegolsb</code> (piste alternative pour LSB).</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

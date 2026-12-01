@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Me — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Forensics : lecture directe d'un QR code intégré à un PDF avec zbarimg, traduction du leurre russe et extraction du vrai flag — Ipnet CyberBattle, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/find-me.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/find-me.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/find-me.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/find-me.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Find Me — 0dyss3y">
+<meta property="og:description" content="Forensics PDF : lecture directe d'un QR code avec zbarimg et tri entre flags leurres et flag final.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/find-me.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="find-me.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/find-me.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Find Me</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">FORENSICS</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Find Me</h1>
+        <p class="lede">Un PDF de demande de création de club étudiant planque un QR code lisible directement depuis le document — mais le texte qu'il contient, en russe, truffé de faux flags, m'a appris qu'un format <code>FLAG{}</code> trouvé n'est pas toujours le bon.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Objectif annoncé : analyser un fichier PDF (<code>Find_Me-1.pdf</code>) afin d'identifier et d'extraire toute information cachée — notamment un flag — à l'aide d'outils de forensic/stéganographie sous Kali Linux. La catégorie du challenge est explicitement « Steganography », ce qui oriente d'emblée vers une recherche d'élément graphique caché dans le document.</p>
+      <p>Méthodologie suivie : identifier la présence d'éléments intégrés (images, QR code…), les extraire ou les analyser, décoder leur contenu, puis identifier le flag final parmi ce que contient ce contenu.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Première étape : vérifier si le PDF contient des images intégrées susceptibles de cacher des informations, avec <code>pdfimages</code>.</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/find-me-1.webp" alt="Aide de la commande pdfimages listant ses options d'extraction d'images depuis un PDF" width="900" height="500" loading="lazy">
+      </figure>
+      <p>Cette vérification confirme la présence d'éléments graphiques dans le document, ce qui laisse supposer qu'un QR code pourrait y être intégré directement.</p>
+
+      <h2>Démarche</h2>
+      <p>Plutôt que d'extraire manuellement les images une par une, j'ai choisi de tester directement le PDF avec un outil capable de lire les QR codes sans étape intermédiaire : <code>zbarimg</code>. Installation de l'outil, qui n'était pas présent par défaut :</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/find-me-2.webp" alt="Installation du paquet zbar-tools via apt dans un terminal Kali" width="900" height="376" loading="lazy">
+      </figure>
+      <p>Une fois <code>zbar-tools</code> installé, le décodage direct sur le PDF :</p>
+      <pre><code>$ zbarimg -d Find_Me-1.pdf</code></pre>
+      <p><code>zbarimg</code> détecte et décode le QR code sans qu'il soit nécessaire d'extraire l'image au préalable. Le contenu renvoyé est un texte en <strong>russe</strong> (ou une autre langue étrangère), qu'une traduction en français révèle être une lettre formelle de demande de création d'un club étudiant « DEMO-IPNET » au sein de l'établissement IPNET.</p>
+      <p>Le texte traduit contient plusieurs chaînes au format <code>IPNET{...}</code> disséminées dans le corps de la lettre — autant de <strong>leurres</strong> placés par les organisateurs pour piéger qui soumettrait le premier flag venu :</p>
+      <ul>
+        <li class="flag-masked">IPNET{••••••••••••} <span style="font-weight:400;">(leurre, dans la formule de politesse d'ouverture)</span></li>
+        <li class="flag-masked">IPNET{••••••••••••} <span style="font-weight:400;">(leurre, au milieu du corps de la lettre)</span></li>
+      </ul>
+      <p>Un troisième, en fin de texte, se distingue en revanche par son contenu auto-référentiel qui décrit exactement la mécanique du challenge — un indice assez transparent qu'il s'agit du bon :</p>
+
+      <h2>Solution</h2>
+      <p>Le flag final, bien dissimulé au milieu de deux leurres dans le corps du texte décodé, valide le challenge.</p>
+      <p class="flag-masked">Flag : IPNET{••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <ul>
+        <li>Un QR code peut être directement lu depuis un PDF avec <code>zbarimg</code>, sans extraction préalable des images qui le composent.</li>
+        <li>Toutes les chaînes au format <code>FLAG{}</code> ne sont pas forcément <em>le</em> flag final — un challenge peut en semer plusieurs pour tester la rigueur de lecture.</li>
+      </ul>
+      <p>Ce challenge m'a permis de renforcer mes compétences en analyse de PDF et en extraction d'informations cachées. Il illustre l'importance de l'observation, de la méthodologie et de la compréhension du contexte dans les challenges de stéganographie.</p>
+
+      <h2>Outils utilisés</h2>
+      <p><code>pdfimages</code>, <code>zbarimg</code>, un traducteur en ligne.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

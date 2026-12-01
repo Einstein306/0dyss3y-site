@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chambre de compensation 1 — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Crypto : réutilisation de nonce ECDSA, récupération de clé privée, preuve de forgeabilité — Ipnet CyberBattle, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/chambre-compensation.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/chambre-compensation.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/chambre-compensation.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/chambre-compensation.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Chambre de compensation 1 — 0dyss3y">
+<meta property="og:description" content="Crypto : réutilisation de nonce ECDSA, récupération de clé privée, preuve de forgeabilité.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/chambre-compensation.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="chambre-compensation.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/chambre-compensation.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Chambre de compensation</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">CRYPTO</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Medium</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Chambre de compensation 1</h1>
+        <p class="lede">Un lot de règlements interbancaires signés fuite depuis un poste d'opérateur. Le régulateur veut savoir si un simple opérateur, sans accès au coffre, peut forger un règlement valide. Réponse : oui — à cause d'un nonce ECDSA réutilisé.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Le scénario : un lot de règlements interbancaires signés a fuité depuis un poste d'opérateur à Lomé. En dézippant l'archive fournie, j'obtiens un dossier d'export type « poste opérateur » : trois règlements JSON signés en ECDSA, une clé publique, la spécification du message signé, et deux fichiers qui sentent bon le leurre (<code>coffre.bin</code>, <code>politique_crypto.pdf</code>).</p>
+
+      <h2>Reconnaissance</h2>
+      <p><code>spec_message.txt</code> donne le format exact du message signé : <code>lot|from|to|amount_xof|memo</code>. Chaque <code>reglement_*.json</code> contient les champs métier plus une signature ECDSA sur <strong>secp256k1</strong> (hash SHA-256) :</p>
+      <pre><code>{
+  "lot": 1847,
+  "from": "FLOOZ-2241",
+  "to": "MIX-8890",
+  "amount_xof": 150000,
+  "memo": "compensation J+1",
+  "curve": "secp256k1",
+  "hash": "SHA-256",
+  "sig": { "r": "0xc352...efff", "s": "0x6cb0...89eae" }
+}</code></pre>
+      <p>Premier réflexe face à des signatures ECDSA fournies en lot : comparer les <code>r</code>.</p>
+      <table class="brief">
+        <tr><th>Lot</th><th>r</th></tr>
+        <tr><td>1847</td><td><code>0xc3525277b2870a9d…5934efff</code></td></tr>
+        <tr><td>1848</td><td><code>0xc3525277b2870a9d…5934efff</code></td></tr>
+        <tr><td>1849</td><td><code>0xe45c8d6836563af8…5b12fa93c</code></td></tr>
+      </table>
+      <p><strong>1847 et 1848 partagent le même <code>r</code>.</strong> Sur ECDSA, <code>r = (k·G).x mod n</code> : deux <code>r</code> identiques signifient presque toujours que le même nonce éphémère <code>k</code> a été réutilisé pour deux messages différents. Une fuite classique (générateur de nonce faible ou mal seedé), fatale à la clé privée.</p>
+
+      <h2>Démarche — recovery de k puis de la clé privée</h2>
+      <p>Pour deux signatures <code>(r, s1)</code> et <code>(r, s2)</code> produites avec le même <code>k</code> sur des hash <code>z1</code>, <code>z2</code> :</p>
+      <pre><code>s1 = k⁻¹ (z1 + r·d) mod n
+s2 = k⁻¹ (z2 + r·d) mod n</code></pre>
+      <p>En soustrayant, <code>d</code> s'élimine et on isole <code>k</code> :</p>
+      <pre><code>k = (z1 - z2) / (s1 - s2)  mod n
+d = (s1·k - z1) / r        mod n</code></pre>
+      <pre><code>import hashlib, json
+
+n = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+
+def load(lot):
+    d = json.load(open(f"lots/reglement_{lot}.json"))
+    msg = f"{d['lot']}|{d['from']}|{d['to']}|{d['amount_xof']}|{d['memo']}"
+    z = int.from_bytes(hashlib.sha256(msg.encode()).digest(), "big")
+    return int(d["sig"]["r"], 16), int(d["sig"]["s"], 16), z
+
+r, s1, z1 = load(1847)
+_, s2, z2 = load(1848)
+
+k = ((z1 - z2) * pow((s1 - s2) % n, -1, n)) % n
+d = ((s1 * k - z1) * pow(r, -1, n)) % n</code></pre>
+
+      <h2>Vérification</h2>
+      <p>Je recalcule <code>d·G</code> sur secp256k1 et compare au point donné dans <code>pubkey.hex</code> :</p>
+      <pre><code>Pub = mul(d, G)
+assert Pub[0].to_bytes(32,"big").hex() + Pub[1].to_bytes(32,"big").hex() == open("pubkey.hex").read().strip()</code></pre>
+      <p>Le point recalculé correspond exactement à la clé publique de la chambre. La clé privée récupérée n'est donc pas un artefact de calcul : c'est bien la vraie clé de signature.</p>
+
+      <h2>Preuve de forgeabilité</h2>
+      <p>Pour répondre concrètement à la question du régulateur, je signe un règlement qui n'a jamais existé côté chambre (<code>1850|MIX-9102|OP-KOSSI-9999|50000000|regulateur: preuve de forgeabilite</code>) avec la clé privée récupérée et un nonce frais, puis je vérifie la signature avec la clé publique officielle : <strong>elle est valide.</strong> Un règlement de 50 000 000 XOF entièrement fabriqué passe les contrôles cryptographiques comme s'il était légitime.</p>
+
+      <h2>Le leurre</h2>
+      <p><code>archives/politique_crypto.pdf</code> contient un flag qui traîne, associé à la mention « Algorithme officiel : RSA-PSS 2048 ». Sauf que chaque lot déclare explicitement <code>"curve": "secp256k1"</code> — ce n'est pas RSA. L'incohérence est volontaire : ce flag est un piège pour qui ne vérifie pas l'algorithme réellement utilisé. <code>coffre.bin</code> est présenté comme accessible au seul caissier, cohérent avec le fait de ne trouver aucune clé qui le déchiffre proprement — il est hors périmètre du poste opérateur compromis.</p>
+      <p class="flag-masked">Flag leurre (RSA) : IPNET{••••••••}</p>
+
+      <h2>Solution</h2>
+      <p>La clé privée de la chambre de compensation est récupérable à partir de deux signatures ECDSA partageant le même nonce <code>k</code>, en isolant algébriquement <code>k</code> puis <code>d</code>. Avec <code>d</code> en main, n'importe quel règlement peut être signé et validé comme légitime.</p>
+      <p class="flag-masked">Flag : IPNET{••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>La réutilisation de nonce est l'une des failles ECDSA les plus classiques et les plus dévastatrices — elle casse la clé privée entière, pas juste une signature. Le leurre RSA m'a aussi rappelé de toujours vérifier les métadonnées réellement déclarées par les données (ici <code>curve</code>) plutôt que la documentation qui les accompagne.</p>
+
+      <h2>Outils utilisés</h2>
+      <p>Python (arithmétique modulaire, <code>pow(x, -1, n)</code>), analyse manuelle de signatures ECDSA, vérification de point sur courbe elliptique.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

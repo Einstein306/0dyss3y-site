@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Au moins ça — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Stéganographie : stegseek, bruteforce de passphrase au dictionnaire et décodage base64 pour extraire un flag caché dans un JPEG — Ipnet CyberBattle, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/au-moins-ca.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/au-moins-ca.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/au-moins-ca.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/au-moins-ca.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Au moins ça — 0dyss3y">
+<meta property="og:description" content="Stéganographie : passphrase crackée au dictionnaire puis décodage base64 pour extraire le flag.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/au-moins-ca.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="au-moins-ca.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/au-moins-ca.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Au moins ça</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">STÉGANOGRAPHIE</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Au moins ça</h1>
+        <p class="lede">Une photo de soirée en apparence banale planque, derrière une stéganographie verrouillée par une passphrase crackable au dictionnaire, une chaîne encodée en base64 qui dissimule le vrai flag.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Le challenge fournit une unique image JPEG, <code>AuMoins_ça(1).jpg</code>, sans autre consigne qu'un titre moqueur — « Au moins ça » — laissant entendre qu'il reste au moins quelque chose à trouver dans ce fichier.</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/au-moins-ca-1.webp" alt="Photo de soirée fournie comme fichier du challenge, avec confettis et public en contre-jour" width="900" height="529" loading="lazy">
+      </figure>
+
+      <h2>Reconnaissance</h2>
+      <p>Premier réflexe : confirmer le type réel du fichier et passer en revue ses métadonnées avec <code>file</code> et <code>exiftool</code>.</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/au-moins-ca-2.webp" alt="Terminal affichant la sortie de file et exiftool sur le fichier JPEG, sans champ suspect" width="900" height="429" loading="lazy">
+      </figure>
+      <p>Le fichier est bien un JPEG standard (1519×893, encodage Baseline DCT) et aucun champ EXIF ne sort de l'ordinaire — pas de commentaire, pas de champ détourné. Piste des métadonnées écartée.</p>
+      <p>Passage à <code>strings</code> sur le fichier pour chercher une chaîne lisible noyée dans les données binaires :</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/au-moins-ca-3.webp" alt="Sortie de la commande strings sur le fichier JPEG, essentiellement du bruit binaire" width="900" height="447" loading="lazy">
+      </figure>
+      <p>Là non plus, rien d'exploitable directement — seulement du bruit binaire et quelques tables de Huffman. Les deux pistes les plus rapides (métadonnées, chaînes lisibles) ne donnent donc rien.</p>
+
+      <h2>Démarche</h2>
+      <p>Avec un nom de fichier en forme de clin d'œil et une image qui semble innocente, direction la stéganographie classique : un contenu a pu être injecté avec <code>steghide</code> et protégé par une passphrase. L'outil <code>stegseek</code> (successeur rapide de <em>stegcracker</em>) permet de tester cette hypothèse en une seule commande.</p>
+      <p>Premier essai, sans dictionnaire, pour voir si <code>stegseek</code> détecte au moins une empreinte de données cachées :</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/au-moins-ca-4.webp" alt="stegseek --seed détecte une empreinte de données cachées chiffrées en rijndael-128 CBC" width="900" height="155" loading="lazy">
+      </figure>
+      <p><code>stegseek --seed</code> confirme la présence de données cachées : une charge utile de 94 octets, chiffrée en <strong>rijndael-128</strong> (AES-128), mode CBC. Il reste à trouver la passphrase qui protège cette extraction.</p>
+      <p>Direction le bruteforce au dictionnaire, avec la wordlist la plus classique de Kali :</p>
+      <pre><code>$ stegseek --crack Au* --wordlist /usr/share/wordlists/rockyou.txt</code></pre>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/au-moins-ca-5.webp" alt="stegseek --crack trouve la passphrase et annonce l'extraction vers flag.txt" width="900" height="155" loading="lazy">
+      </figure>
+      <p>Bingo : <code>stegseek</code> retrouve la passphrase dans <code>rockyou.txt</code> et annonce au passage le nom du fichier original caché — <code>flag.txt</code> — puis l'extrait automatiquement. Il ne reste plus qu'à relancer une extraction propre avec <code>steghide</code> et à lire le résultat :</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/au-moins-ca-6.webp" alt="steghide --extract puis cat flag.txt affichant une chaîne encodée en base64" width="900" height="165" loading="lazy">
+      </figure>
+      <p>Le contenu de <code>flag.txt</code> ressemble immédiatement à du base64 (padding <code>==</code> en fin de chaîne, alphabet compatible). Un simple décodage s'impose :</p>
+      <pre><code>$ echo "&lt;chaîne extraite&gt;" | base64 -d</code></pre>
+
+      <h2>Solution</h2>
+      <p>Le décodage base64 de la chaîne extraite de <code>flag.txt</code> livre directement le flag en clair.</p>
+      <p class="flag-masked">Flag : IPNET{••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Un fichier stéganographié n'est pas forcément « ouvert » dès qu'on en extrait le contenu : ici, la couche <code>steghide</code> protégée par une passphrase crackable au dictionnaire cachait elle-même une seconde couche d'encodage (base64). La méthode qui paie est de ne jamais s'arrêter à la première extraction et de vérifier systématiquement le format de ce qu'on obtient avant de le soumettre.</p>
+
+      <h2>Outils utilisés</h2>
+      <p><code>file</code>, <code>exiftool</code>, <code>strings</code>, <code>stegseek</code>, <code>steghide</code>, <code>base64</code>.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

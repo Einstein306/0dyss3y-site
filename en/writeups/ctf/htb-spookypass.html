@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTB SpookyPass — 0dyss3y</title>
+<meta name="description" content="CTF Reverse Engineering writeup: deobfuscating an unstripped PIE binary, a plaintext password in .rodata, and a flag rebuilt from an obfuscated integer array — HTB SpookyPass, by 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/htb-spookypass.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/htb-spookypass.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/htb-spookypass.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/htb-spookypass.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="HTB SpookyPass — 0dyss3y">
+<meta property="og:description" content="Reverse Engineering: deobfuscating a PIE binary, a plaintext password and an obfuscated integer array.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/htb-spookypass.html">
+<meta property="og:image" content="../../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../../index.html">Home</a>
+      <a href="../../projets.html">Projects</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Journey</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../../writeups/ctf/htb-spookypass.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="htb-spookypass.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../writeups.html#ctf">Writeups</a> / CTF / HTB SpookyPass</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">REVERSE</span>
+          <span>Hack The Box</span><span>·</span><span>Very easy</span><span>·</span><span>Author: Shadowalker</span>
+        </div>
+        <h1>HTB SpookyPass</h1>
+        <p class="lede">An unstripped Halloween-themed binary hides two traps: a password readable in plaintext in <code>.rodata</code> to get past the first gate, then a flag rebuilt from an obfuscated integer array where only the low byte of each element matters.</p>
+      </header>
+
+      <h2>Context &amp; prompt</h2>
+      <p>A Hack The Box reverse engineering challenge on a Halloween theme: a binary named <code>pass</code> invites you to the "SPOOKIEST party of the year" and demands a password before printing the flag. The provided archive is password-protected.</p>
+      <pre><code>kali@kali:~/Téléchargements$ for pw in hackthebox htb "hack.the.box" HackTheBox spooky halloween; do
+  unzip -o -P "$pw" a12c739e-*.zip -d ~/challenge_reverse 2>&amp;1 | grep -E "OK|incorrect"
+done
+== hackthebox ==
+  inflating: /home/joel/challenge_reverse/rev_spookypass/pass</code></pre>
+      <p>The archive password was found by a quick bruteforce over classic HTB values: <code>hackthebox</code>. <code>unzip -o -P &lt;pw&gt; -d &lt;dir&gt;</code> overwrites without confirmation, supplies the password inline (visible in bash history — to avoid in real-world use) and chooses the destination folder.</p>
+
+      <h2>Reconnaissance</h2>
+      <pre><code>kali@kali:~/challenge_reverse/rev_spookypass$ file pass
+pass: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV),
+dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2,
+BuildID[sha1]=(omis), for GNU/Linux 4.4.0, not stripped</code></pre>
+      <p>64-bit ELF, <strong>PIE</strong> (relative addresses — not an obstacle in static analysis) and above all <strong>not stripped</strong>: function names are preserved, <code>main</code> will be directly readable.</p>
+      <pre><code>kali@kali:~/challenge_reverse/rev_spookypass$ chmod +x pass
+kali@kali:~/challenge_reverse/rev_spookypass$ ./pass
+Welcome to the SPOOKIEST party of the year.
+Before we let you in, you'll need to give us the password:
+hackthebox
+You're not a real ghost; clear off!</code></pre>
+      <pre><code>kali@kali:~/challenge_reverse/rev_spookypass$ checksec --file=pass
+RELRO:    Partial RELRO
+Stack:    Canary found
+NX:       NX enabled
+PIE:      PIE enabled</code></pre>
+      <p>A stack canary is present (visible further on in the disassembly via <code>fs:0x28</code>), but no memory-corruption bug is being sought here: it doesn't get in the way of the rest.</p>
+      <pre><code>kali@kali:~/challenge_reverse/rev_spookypass$ nm pass | grep " T "
+00000000000012ec T _fini
+0000000000001000 T _init
+0000000000001189 T main
+0000000000001090 T _start</code></pre>
+      <p>Only one developer-written function: <code>main</code> at address <code>0x1189</code>. The others are added automatically by the linker.</p>
+
+      <h2>Approach</h2>
+      <h3>Disassembling main()</h3>
+      <pre><code>kali@kali:~/challenge_reverse/rev_spookypass$ objdump -d -M intel pass | grep -A 100 "&lt;main&gt;:"</code></pre>
+      <pre><code>0000000000001189 &lt;main&gt;:
+    ; --- Prologue ---
+    1189:   push   rbp
+    118a:   mov    rbp,rsp
+    118d:   sub    rsp,0xc0
+    1194:   mov    rax,QWORD PTR fs:0x28    ; stack canary
+    119d:   mov    QWORD PTR [rbp-0x8],rax
+
+    ; --- Affichage accueil + prompt, lecture de l'entrée (fgets, 128 octets) ---
+    11cf:   lea    rax,[rip+0xe32]          ; "Welcome to the SPOOKIEST..."
+    11d9:   call   1030 &lt;puts@plt&gt;
+    11de:   lea    rax,[rip+0xe5b]          ; "Before we let you in..."
+    11ed:   call   1060 &lt;printf@plt&gt;
+    11f9:   lea    rax,[rbp-0x90]
+    1200:   mov    esi,0x80
+    1208:   call   1070 &lt;fgets@plt&gt;         ; fgets(buffer, 128, stdin)
+
+    ; --- Suppression du '\n' final ---
+    121c:   call   1050 &lt;strchr@plt&gt;
+
+    ; --- LE strcmp : comparaison avec le mot de passe attendu ---
+    123c:   lea    rax,[rbp-0x90]           ; buffer utilisateur
+    1243:   lea    rdx,[rip+0xe36]          ; 0x2080 = mot de passe attendu
+    1250:   call   1080 &lt;strcmp@plt&gt;
+    1255:   test   eax,eax
+    1257:   jne    12c2 &lt;main+0x139&gt;        ; sinon -&gt; "You're not a real ghost"
+
+    ; --- Branche mot de passe correct : boucle de construction du flag ---
+    1259:   call   1030 &lt;puts@plt&gt;          ; "Welcome inside!"
+    1268:   mov    DWORD PTR [rbp-0xbc],0x0 ; i = 0
+    1274:   mov    eax,DWORD PTR [rbp-0xbc] ; i
+    127c:   lea    rdx,[rax*4+0x0]          ; i * 4 (int = 4 octets)
+    1283:   lea    rax,[rip+0x2dd5]         ; 0x4060 = &amp;parts[0]
+    128b:   mov    eax,DWORD PTR [rdx+rax*1]; eax = parts[i]
+    1298:   mov    BYTE PTR [rbp+rax*1-0xb0],dl ; buffer_local[i] = octet bas de parts[i]
+    129f:   add    DWORD PTR [rbp-0xbc],0x1 ; i++
+    12ac:   cmp    eax,0x19                 ; boucle tant que i &lt;= 25
+    12af:   jbe    1274
+    12b1:   lea    rax,[rbp-0xb0]           ; buffer_local = le flag
+    12bb:   call   1030 &lt;puts@plt&gt;          ; affichage du flag
+    12c2:   lea    rax,[rip+0xdef]          ; "You're not a real ghost; clear off!"
+    12e3:   call   1040 &lt;__stack_chk_fail@plt&gt;
+    12eb:   ret</code></pre>
+      <p>The loop <code>for (i = 0; i &lt;= 0x19; i++) buffer[i] = (char)parts[i];</code> builds the flag from <strong>26 integers</strong> (0x19 = 25). Each <code>parts[i]</code> is a 4-byte <code>int</code>, but only the low byte (<code>mov BYTE PTR [...], dl</code>) gets copied — a typical naive obfuscation.</p>
+
+      <h3>Extracting the password from .rodata</h3>
+      <pre><code>kali@kali:~/challenge_reverse/rev_spookypass$ objdump -s -j .rodata pass | grep -A 5 "2080"
+ 2080 73336372 33745f70 3435355f 6630725f  s3cr3t_p455_f0r_
+ 2090 67683035 74355f34 6e645f67 6830756c  gh05t5_4nd_gh0ul
+ 20a0 35005765 6c636f6d 6520696e 73696465  5.Welcome inside</code></pre>
+      <p>The ASCII column directly gives the password: <code>s3cr3t_p455_f0r_gh05t5_4nd_gh0ul5</code>. A faster trick for next time: <code>strings -a -t x pass | grep -iE "spooky|pass"</code> gives the same result along with its hex offset in a single command.</p>
+      <pre><code>kali@kali:~/challenge_reverse/rev_spookypass$ echo "s3cr3t_p455_f0r_gh05t5_4nd_gh0ul5" | ./pass
+Welcome to the SPOOKIEST party of the year.
+Before we let you in, you'll need to give us the password: Welcome inside!
+&lt;FLAG&gt;</code></pre>
+
+      <h3>Extracting the flag from the obfuscated parts array</h3>
+      <pre><code>kali@kali:~/challenge_reverse/rev_spookypass$ objdump -s -j .data pass | grep -A 10 "4060"
+ 4060 48000000 54000000 42000000 7b000000  H...T...B...{...
+ 4070 75000000 6e000000 30000000 62000000  u...n...0...b...
+ 4080 66000000 75000000 35000000 63000000  f...u...5...c...
+ 4090 34000000 74000000 33000000 64000000  4...t...3...d...
+ 40a0 5f000000 35000000 74000000 72000000  _...5...t...r...
+ 40b0 31000000 6e000000 67000000 35000000  1...n...g...5...
+ 40c0 7d000000 00000000                    }.......</code></pre>
+      <p>Each <code>int</code> is stored little-endian over 4 bytes (e.g. <code>48 00 00 00</code> = <code>0x48</code> = <code>H</code>). The program only copies the low byte of each one: concatenating them in order rebuilds the flag character by character.</p>
+
+      <h3>Automation with pwntools (bonus)</h3>
+      <pre><code>kali@kali:~$ pip3 install --user --break-system-packages pwntools</code></pre>
+      <pre><code>#!/usr/bin/env python3
+from pwn import *
+context.log_level = 'error'
+
+e = ELF('./pass')
+
+# 1. Lire le mot de passe à l'adresse 0x2080
+password = e.string(0x2080).decode()
+print("Password :", password)
+
+# 2. Lire le tableau parts : 26 ints (4 octets) à partir de 0x4060
+data = e.read(0x4060, 26 * 4)
+flag = ''.join(chr(data[i*4] &amp; 0xff) for i in range(26))
+print("Flag     :", flag)</code></pre>
+      <pre><code>kali@kali:~/challenge_reverse/rev_spookypass$ python3 solve.py
+Password : s3cr3t_p455_f0r_gh05t5_4nd_gh0ul5
+Flag     : HTB{••••••••••••••••••••}</code></pre>
+
+      <h2>Solution</h2>
+      <p>Password found in plaintext in <code>.rodata</code> at address <code>0x2080</code>, then flag rebuilt from the obfuscated integer array at <code>0x4060</code> keeping only the low byte of each element. Final verification by running the binary with the password found.</p>
+      <p class="flag-masked">Flag: HTB{••••••••••••••••••••}</p>
+
+      <h2>What I take away from it</h2>
+      <ul>
+        <li><code>file</code> is always the first command to run on an unknown binary.</li>
+        <li>An unstripped binary = visible function names = a much easier analysis.</li>
+        <li><code>strings -t x</code> and <code>objdump -s</code> often reveal a plaintext password in <code>.rodata</code> — always check around a <code>strcmp</code>.</li>
+        <li>On x86-64, little-endian: <code>0x00000048</code> is stored as <code>48 00 00 00</code> in memory. An array of <code>int</code> where only the low byte is kept is a trivial obfuscation to spot.</li>
+        <li><code>pwntools</code> (<code>ELF.read</code>, <code>ELF.string</code>) cleanly automates direct reads from the binary, avoiding manual copy errors.</li>
+        <li>Always double-check by running the binary with the password found before submitting a flag.</li>
+      </ul>
+
+      <h2>Tools used</h2>
+      <p><code>unzip</code>, <code>file</code>, <code>checksec</code>, <code>nm</code>, <code>objdump</code>, <code>strings</code>, Python/<code>pwntools</code>.</p>
+
+      <p class="signoff">This was Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Secondary navigation"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../../assets/js/main.js"></script>
+</body>
+</html>

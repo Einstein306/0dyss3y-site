@@ -56,6 +56,51 @@
     });
   });
 
+  /* ---------- Onglets (page Writeups) ---------- */
+  var tabsNav = document.querySelector(".tabs-nav");
+  if (tabsNav) {
+    var tabBtns = Array.prototype.slice.call(tabsNav.querySelectorAll(".tab-btn"));
+    var panels = Array.prototype.slice.call(document.querySelectorAll(".tab-panel"));
+    function activateTab(id) {
+      tabBtns.forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-tab") === id ? "true" : "false"); });
+      panels.forEach(function (p) { p.hidden = p.getAttribute("data-tab-panel") !== id; });
+    }
+    tabBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activateTab(btn.getAttribute("data-tab"));
+        safeStorage(function () { return true; }, false);
+      });
+    });
+    var hash = window.location.hash.replace("#", "");
+    var initial = panels.some(function (p) { return p.getAttribute("data-tab-panel") === hash; }) ? hash : tabBtns[0].getAttribute("data-tab");
+    activateTab(initial);
+  }
+
+  /* ---------- Filtres CTF (catégorie + événement) ---------- */
+  var ctfFilterGroups = document.querySelectorAll("[data-ctf-filter-group]");
+  if (ctfFilterGroups.length) {
+    var ctfState = { categorie: "all", evenement: "all" };
+    var ctfCards = Array.prototype.slice.call(document.querySelectorAll("[data-ctf-card]"));
+    function applyCtfFilters() {
+      ctfCards.forEach(function (card) {
+        var okCat = ctfState.categorie === "all" || card.getAttribute("data-categorie") === ctfState.categorie;
+        var okEvt = ctfState.evenement === "all" || card.getAttribute("data-evenement") === ctfState.evenement;
+        card.style.display = (okCat && okEvt) ? "" : "none";
+      });
+    }
+    ctfFilterGroups.forEach(function (group) {
+      var key = group.getAttribute("data-ctf-filter-group");
+      group.querySelectorAll(".filter-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          group.querySelectorAll(".filter-btn").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+          btn.setAttribute("aria-pressed", "true");
+          ctfState[key] = btn.getAttribute("data-filter");
+          applyCtfFilters();
+        });
+      });
+    });
+  }
+
   /* ---------- Filtres projets (Tout / Offensif / Défensif / Infrastructure) ---------- */
   var filterBar = document.querySelector(".filter-bar");
   if (filterBar) {

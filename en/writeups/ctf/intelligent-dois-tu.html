@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligent dois-tu ! — 0dyss3y</title>
+<meta name="description" content="CTF writeup, Steganography: exploring bit planes with Stegsolve to reveal a QR code hidden in a PNG — Ipnet CyberBattle, by 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/intelligent-dois-tu.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/intelligent-dois-tu.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/intelligent-dois-tu.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/intelligent-dois-tu.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intelligent dois-tu ! — 0dyss3y">
+<meta property="og:description" content="Steganography: Stegsolve and bit-plane exploration to reveal a QR code hidden in a PNG.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/intelligent-dois-tu.html">
+<meta property="og:image" content="../../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../../index.html">Home</a>
+      <a href="../../projets.html">Projects</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Journey</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../../writeups/ctf/intelligent-dois-tu.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="intelligent-dois-tu.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Intelligent dois-tu !</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">STEGANOGRAPHY</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Author: Shadowalker</span>
+        </div>
+        <h1>Intelligent dois-tu !</h1>
+        <p class="lede">Neither the metadata nor <code>binwalk</code> gave anything away on this PNG — it took scrolling through bit plane after bit plane in Stegsolve to see, channel by channel, a QR code hidden via LSB emerge.</p>
+      </header>
+
+      <h2>Context &amp; prompt</h2>
+      <p>The challenge provides a single image, <code>intelligent_dois_tu_!.png</code>, with the sole instruction being to analyze the file and find the flag.</p>
+      <figure>
+        <img src="../../../assets/img/writeups-ctf/intelligent-dois-tu-1.webp" alt="PNG image provided for the challenge, a glowing red heart photographed in the dark" width="900" height="600" loading="lazy">
+      </figure>
+
+      <h2>Reconnaissance</h2>
+      <p>First instinct: run <code>exiftool</code> on the file.</p>
+      <figure>
+        <img src="../../../assets/img/writeups-ctf/intelligent-dois-tu-2.webp" alt="Output of exiftool on the PNG, with no exploitable metadata field" width="900" height="234" loading="lazy">
+      </figure>
+      <p><code>exiftool</code> reveals nothing exploitable — only the standard technical attributes of the PNG (dimensions, bit depth, compression type). Since the file type is already confirmed by this tool, the usual verification step with <code>file</code> is skipped to save time.</p>
+      <p>Moving on to <code>binwalk</code>, to detect any embedded data or a second concatenated file:</p>
+      <figure>
+        <img src="../../../assets/img/writeups-ctf/intelligent-dois-tu-3.webp" alt="Output of binwalk reporting compressed zlib data and a suspicious JBOOT STAG header" width="900" height="88" loading="lazy">
+      </figure>
+      <p><code>binwalk</code> spots compressed zlib data as well as a <code>JBOOT STAG</code> header that smells like a false lead (an absurd reported image size). An automatic extraction attempt follows:</p>
+      <figure>
+        <img src="../../../assets/img/writeups-ctf/intelligent-dois-tu-4.webp" alt="binwalk -e fails to extract the zlib data for lack of a suitable utility" width="900" height="351" loading="lazy">
+      </figure>
+      <p>The automatic extraction fails ("no utility was found or it's unimplemented"). A manual attempt with <code>dd</code> to isolate the zlib stream from the reported offset doesn't yield anything exploitable either — a folder named <code>intelligent_dois_tu_!.png.extracted</code> is indeed created but contains no usable data. This lead is abandoned.</p>
+
+      <h2>Approach</h2>
+      <p>Change of tool: <strong>Stegsolve</strong>, which lets you navigate channel by channel (red, green, blue) and bit plane by bit plane through an image, looking for a pattern hidden via LSB (<em>least significant bit</em>).</p>
+      <figure>
+        <img src="../../../assets/img/writeups-ctf/intelligent-dois-tu-5.webp" alt="Empty Stegsolve interface on launch, before loading an image" width="900" height="904" loading="lazy">
+      </figure>
+      <p>Loading the file via <code>File &gt; Open</code>:</p>
+      <figure>
+        <img src="../../../assets/img/writeups-ctf/intelligent-dois-tu-6.webp" alt="Image loaded in Stegsolve, normal view before exploring the bit planes" width="900" height="401" loading="lazy">
+      </figure>
+      <p>From there, you scroll through the different bit planes using the <code>&lt;</code> and <code>&gt;</code> buttons until a recognizable pattern separates itself from the noise. After a few channel shifts, a clean <strong>QR code</strong> distinctly appears in one of the planes of the green channel (screenshot not reproduced here so as not to expose the flag in plain text before the Solution section).</p>
+      <p>The QR code being hard to scan directly from the analysis machine's screen, I saved it via <code>File &gt; Save As</code> under the name <code>solved.bmp</code>:</p>
+      <figure>
+        <img src="../../../assets/img/writeups-ctf/intelligent-dois-tu-8.webp" alt="Stegsolve save dialog, solved.bmp file in the working folder" width="900" height="426" loading="lazy">
+      </figure>
+      <p>Once the <code>solved.bmp</code> file is retrieved, all that's left is to scan it with a QR code reader app to get the content in plain text.</p>
+
+      <h2>Solution</h2>
+      <p>Decoding the QR code extracted via Stegsolve directly gives the flag.</p>
+      <p class="flag-masked">Flag: IPNET{••••••••••••}</p>
+
+      <h2>What I take away from it</h2>
+      <p>When metadata and <code>binwalk</code> turn up nothing, that doesn't mean the image is "clean": LSB steganography often can only be detected by visually inspecting the bit planes channel by channel. Stegsolve remains the go-to tool for this kind of manual search, and a QR code is a payload of choice since it tolerates residual background noise without becoming unreadable.</p>
+
+      <h2>Tools used</h2>
+      <p><code>exiftool</code>, <code>binwalk</code>, <code>dd</code>, Stegsolve, a QR code reader app.</p>
+
+      <p class="signoff">This was Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Secondary navigation"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../../assets/js/main.js"></script>
+</body>
+</html>

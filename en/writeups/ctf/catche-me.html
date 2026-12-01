@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CATCHE.ME — 0dyss3y</title>
+<meta name="description" content="CTF writeup, Forensics: a Windows executable impossible to play by mouse reveals its flag hidden in its metadata — Hackprole challenge, by 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/catche-me.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/catche-me.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/catche-me.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/catche-me.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CATCHE.ME — 0dyss3y">
+<meta property="og:description" content="Forensics: an unplayable .exe hiding its flag in its metadata, Hackprole challenge.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/catche-me.html">
+<meta property="og:image" content="../../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../../index.html">Home</a>
+      <a href="../../projets.html">Projects</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Journey</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../../writeups/ctf/catche-me.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="catche-me.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../writeups.html#ctf">Writeups</a> / CTF / CATCHE.ME</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">FORENSICS</span>
+          <span>Hackprole</span><span>·</span><span>Author: Shadowalker</span>
+        </div>
+        <h1>CATCHE.ME</h1>
+        <p class="lede">A small Windows game where the image you're supposed to click runs away the moment the mouse gets close — impossible to win honestly. The only way to catch it was to never launch the game, and dig directly into the binary instead.</p>
+      </header>
+
+      <h2>Context &amp; prompt</h2>
+      <p>The challenge provides a Windows executable, <code>CATCHME.exe</code>. Launched on Linux via <code>wine</code>, it displays a small game where you have to click on the picture of a character named Leo. Problem: as soon as the cursor gets close, the image moves away, making any click impossible under the game's normal rules.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Faced with an executable whose normal interaction is deliberately made impossible, the natural move is to look for the solution inside the binary itself rather than in its interface. First pass with <code>strings</code>, filtering on the expected flag prefix:</p>
+      <pre><code>$ strings CATCHME.exe | grep FCSC</code></pre>
+      <figure>
+        <img src="../../../assets/img/writeups-ctf/catche-me-1.webp" alt="Output of strings on CATCHME.exe showing the Windows DLL imports (Kernel32, User32)" width="900" height="342" loading="lazy">
+      </figure>
+      <p>This first pass over the binary's readable strings mostly confirms its structure: a standard PE executable with its usual imports (<code>KERNEL32.dll</code>, <code>USER32.dll</code>, window and message-handling functions). Nothing exploitable at this stage in the raw <code>.text</code>/<code>.rdata</code> strings.</p>
+
+      <h2>Approach</h2>
+      <p>Continuing to read further down in the <code>strings</code> output, a string in the expected format eventually appears — but it isn't located in the code or in the game's visual resources: it's tucked away in the executable file's own <strong>metadata</strong>, mixed in with the Windows function imports. In other words, the flag never needed to be "won" by playing: it was hardcoded into the binary from the start, and only a careful, complete read of <code>strings</code> would turn it up.</p>
+
+      <h2>Solution</h2>
+      <p>The flag sits directly in the executable's metadata, visible via <code>strings</code> once the read is pushed past the DLL imports.</p>
+      <p class="flag-masked">Flag: FCSC{••••••••••••}</p>
+
+      <h2>What I take away from it</h2>
+      <p>This challenge taught me that flags can hide in a file's metadata — so it's on me to keep my eyes open and not get distracted by a deliberately broken game mechanic. When a program's normal interface is rendered unusable on purpose, that's often a sign to look elsewhere than in the execution itself.</p>
+
+      <h2>Tools used</h2>
+      <p><code>wine</code>, <code>strings</code>.</p>
+
+      <p class="signoff">This was Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Secondary navigation"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../../assets/js/main.js"></script>
+</body>
+</html>

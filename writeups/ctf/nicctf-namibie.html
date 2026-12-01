@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NICCTF Namibie 2026 — 0dyss3y</title>
+<meta name="description" content="Writeup CTF OSINT : identification d'un aéronef militaire à partir d'une photo de cockpit, challenge NICCTF Namibie 2026, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/nicctf-namibie.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/nicctf-namibie.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/nicctf-namibie.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/nicctf-namibie.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="NICCTF Namibie 2026 — 0dyss3y">
+<meta property="og:description" content="OSINT : identification d'un aéronef militaire à partir d'une seule photo de cockpit.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/nicctf-namibie.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="nicctf-namibie.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/nicctf-namibie.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / NICCTF Namibie 2026</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">OSINT</span>
+          <span>NICCTF Namibie 2026</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>NICCTF Namibie 2026</h1>
+        <p class="lede">Une seule photo d'un cockpit militaire, sans aucune autre donnée exploitable : il a fallu lire la disposition des instruments et du manche comme on lirait une empreinte digitale pour remonter jusqu'au bon appareil.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <blockquote>
+        <p>Le Palm Springs Air Museum offre un accès rare et rapproché à certains des avions les plus emblématiques de l'histoire de l'aviation. Cette image provient de cette collection. Votre tâche est simple : identifier l'avion montré.</p>
+        <p>Format de flag : <code>NICCTF26{Aircraft_Name}</code></p>
+      </blockquote>
+      <p>Aucune autre donnée n'est fournie que l'image elle-même : pas de métadonnées EXIF exploitables, pas de légende, pas d'indice textuel. Le challenge, catégorie OSINT, repose entièrement sur la reconnaissance visuelle de l'appareil à partir de son cockpit.</p>
+
+      <h2>Reconnaissance</h2>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/nicctf-namibie-1.webp" alt="Photo d'un cockpit militaire rétro, rempli d'instruments analogiques, avec manche central et multiples interrupteurs" width="900" height="498" loading="lazy">
+      </figure>
+      <p>L'image montre un <strong>cockpit militaire</strong> rempli d'instruments analogiques, de manettes, de compteurs et d'interrupteurs. Plusieurs éléments stylistiques et fonctionnels se dégagent :</p>
+      <ul>
+        <li>Un <strong>manche central</strong> typique des avions de chasse.</li>
+        <li>Une disposition dense et symétrique des instruments, caractéristique d'un habitacle très compact.</li>
+        <li>Un style rétro qui évoque nettement les avions de la <strong>guerre froide</strong>.</li>
+      </ul>
+      <p>Ce type de cockpit — exigu, saturé d'instruments analogiques, avec un manche central massif — est caractéristique des avions supersoniques conçus entre les années 50 et 70, une période où la densité d'instrumentation primait sur l'ergonomie.</p>
+
+      <h2>Démarche</h2>
+      <p>Le texte du challenge précise que l'image provient de la collection du <strong>Palm Springs Air Museum</strong>, en Californie. Ce musée expose plusieurs avions militaires, dont le célèbre <strong>Lockheed F-104 Starfighter</strong>, un intercepteur supersonique emblématique de cette époque. Quelques éléments connus de cet appareil orientent fortement la recherche :</p>
+      <ul>
+        <li>Son cockpit est réputé pour être très compact et densément rempli d'instruments analogiques — exactement la configuration visible sur l'image.</li>
+        <li>Son rôle était celui d'un intercepteur supersonique conçu pour la vitesse pure plutôt que pour le confort.</li>
+        <li>Son surnom, resté célèbre dans l'histoire de l'aviation : <em>« Missile with a man in it »</em> (« un missile avec un homme dedans »), qui résume bien l'étroitesse de son habitacle.</li>
+      </ul>
+      <p>En comparant la disposition des instruments et le style du manche de l'image fournie avec des photos officielles du cockpit du F-104 (angle du tableau de bord, position du manche central, agencement des cadrans), la correspondance est nette sur tous les points de comparaison.</p>
+
+      <h2>Solution</h2>
+      <p>L'identification de l'appareil comme un Lockheed F-104 Starfighter, exposé au Palm Springs Air Museum, permet de construire le flag au format attendu.</p>
+      <p class="flag-masked">Flag : NICCTF26{••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Un challenge OSINT purement visuel peut se résoudre sans aucun outil technique : la clé est de décomposer l'image en indices concrets (style, époque, fonction, provenance annoncée) et de les recouper avec une recherche ciblée plutôt que de chercher à « matcher » l'image entière d'un coup. Le contexte donné dans l'énoncé (le nom du musée) était ici le levier principal pour restreindre le champ des appareils possibles avant de confirmer par la comparaison visuelle du cockpit.</p>
+
+      <h2>Outils utilisés</h2>
+      <p>Recherche d'images, recoupement de sources ouvertes sur l'aviation militaire.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cable (404CTF) — décodage NRZI — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Hardware/Réseau : reconstruction d'un flag à partir d'un signal de tensions électriques encodé en NRZI (Non Return to Zero Inverted) — par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/cable-404ctf.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/cable-404ctf.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/cable-404ctf.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/cable-404ctf.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cable (404CTF) — décodage NRZI — 0dyss3y">
+<meta property="og:description" content="Hardware/Réseau : signal de tensions électriques décodé en NRZI jusqu'au flag ASCII.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/cable-404ctf.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="cable-404ctf.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/cable-404ctf.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Cable (404CTF)</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="infra">HARDWARE</span>
+          <span>404CTF</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Cable — décoder un signal électrique en NRZI</h1>
+        <p class="lede">Un fichier texte de tensions électriques capturées sur un câble de communication (404CTF) : derrière une suite de <code>1</code> et <code>-1</code> en apparence anodine se cache un encodage physique de ligne, le NRZI, à décoder pour retrouver un flag en clair.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Le challenge fournit un fichier <code>Cable.txt</code> contenant des tensions électriques capturées sur un câble de communication. L'objectif annoncé : transformer ce signal physique en données exploitables pour retrouver un flag au format <code>404CTF{...}</code>.</p>
+      <p>L'énoncé insiste sur trois mots-clés : câble de communication, tensions électriques, signal. Cela oriente immédiatement vers la transmission de données à bas niveau — la façon dont les bits circulent physiquement dans un câble réseau ou télécom plutôt que vers un encodage logique classique.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Première règle avant tout : toujours vérifier ce qu'on a vraiment entre les mains, même si l'énoncé annonce un simple fichier texte.</p>
+      <pre><code>$ file Cable.txt
+Cable.txt: ASCII text</code></pre>
+      <p>Confirmation qu'il s'agit bien de texte brut. En l'ouvrant, le contenu est une longue suite de valeurs <code>1</code> et <code>-1</code> séparées par des espaces, par exemple :</p>
+      <pre><code>1 1 1 -1 1 1 -1 ...</code></pre>
+      <p>Les ordinateurs n'envoient pas littéralement des « 0 » et des « 1 » dans un câble : ils transmettent des variations de tension, des impulsions électriques, des changements d'état du signal. Une tension positive peut représenter un état haut, une tension négative un état bas. Mais ces valeurs ne correspondent pas forcément directement aux bits : de nombreux protocoles physiques encodent les données via des <strong>codages de ligne</strong> (NRZ, NRZI, Manchester…) plutôt que par une correspondance 1-pour-1.</p>
+
+      <h2>Démarche</h2>
+      <h3>Premier script — extraire les transitions</h3>
+      <p>Sans connaître à l'avance le codage exact utilisé, j'écris un premier script Python qui calcule, pour chaque valeur, si elle correspond à un changement de niveau par rapport à la précédente :</p>
+      <pre><code>with open("Cable.txt") as f:
+    data = list(map(int, f.read().split()))
+
+bits = ""
+
+prev = data[0]
+
+for x in data[1:]:
+    if x == prev:
+        bits += "0"
+    else:
+        bits += "1"
+
+    prev = x
+
+print(bits)</code></pre>
+      <p>Ce choix n'est pas arbitraire : il correspond exactement au principe du <strong>NRZI</strong> (Non Return to Zero Inverted), une méthode de transmission de signal où ce ne sont pas les valeurs du signal qui représentent directement les bits, mais leurs <em>changements</em>. La règle est simple :</p>
+      <ul>
+        <li>le signal change de niveau → bit <code>1</code> ;</li>
+        <li>le signal reste identique → bit <code>0</code>.</li>
+      </ul>
+      <p>Exemple pour vérifier le raisonnement, sur le signal <code>1 1 -1 -1 1</code> :</p>
+      <pre><code>1 -&gt; 1   (pas de changement)       =&gt; 0
+1 -&gt; -1  (changement)               =&gt; 1
+-1 -&gt; -1 (pas de changement)        =&gt; 0
+-1 -&gt; 1  (changement)               =&gt; 1
+
+Résultat : 0101</code></pre>
+      <p>C'est exactement ce principe que le script applique sur l'ensemble du fichier du challenge pour reconstruire les bits cachés dans le signal électrique. Exécuté sur <code>Cable.txt</code>, il produit une longue chaîne binaire linéaire — un flux de bits brut, mais pas encore exploitable tel quel.</p>
+
+      <h3>Second script — du binaire à l'ASCII</h3>
+      <p>Le but final n'est pas le flux binaire en lui-même, mais le texte qu'il encode. Je modifie le script pour regrouper les bits par paquets de 8 et les convertir en caractères ASCII :</p>
+      <pre><code>with open("Cable.txt") as f:
+    data = list(map(int, f.read().split()))
+
+bits = ""
+prev = data[0]
+
+for x in data[1:]:
+    bits += "0" if x == prev else "1"
+    prev = x
+
+chars = []
+for i in range(0, len(bits) - 7, 8):
+    byte = bits[i:i + 8]
+    chars.append(chr(int(byte, 2)))
+
+print("".join(chars))</code></pre>
+
+      <h2>Solution</h2>
+      <p>L'exécution du second script affiche directement le flag en clair.</p>
+      <p class="flag-masked">Flag : 404CTF{••••••••••••••••••••••••••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Ce challenge m'a appris qu'en communication numérique, les données ne sont pas toujours envoyées directement sous forme de « 0 » et de « 1 », mais souvent sous forme de signaux électriques qu'il faut d'abord décoder. J'ai découvert concrètement le fonctionnement du codage <strong>NRZI</strong>, où l'information est portée par les transitions du signal plutôt que par ses valeurs absolues. Au-delà de l'encodage lui-même, la vraie leçon est méthodologique : vérifier systématiquement la nature réelle d'un fichier avant de se fier à son extension ou à l'énoncé, et ne pas se précipiter sur un décodage avant d'avoir compris ce que représente physiquement la donnée brute. Ce challenge mélangeait réseau, électronique numérique, binaire et programmation, et montre bien l'importance de comprendre comment les données sont physiquement transmises dans un système avant de les traiter en logiciel.</p>
+
+      <h2>Outils utilisés</h2>
+      <p><code>file</code>, Python 3 (traitement de listes, conversion binaire/ASCII).</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

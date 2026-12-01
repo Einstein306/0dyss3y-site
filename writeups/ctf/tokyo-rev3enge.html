@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokyo Rev3enge — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Stéganographie : wordlist leetspeak sur mesure, magic bytes WAV corrompus, clé XOR retrouvée et extraction LSB avec wavsteg — Tokyo Rev3enge, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/tokyo-rev3enge.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/tokyo-rev3enge.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/tokyo-rev3enge.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/tokyo-rev3enge.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Tokyo Rev3enge — 0dyss3y">
+<meta property="og:description" content="Stéganographie : wordlist leetspeak, magic bytes WAV corrompus, clé XOR et extraction LSB.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/tokyo-rev3enge.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="tokyo-rev3enge.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/tokyo-rev3enge.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Tokyo Rev3enge</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">STÉGANOGRAPHIE</span>
+          <span>NCTF</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Tokyo Rev3enge</h1>
+        <p class="lede">Quatre phases en cascade : casser une passphrase stéganographique avec une wordlist leetspeak maison, restaurer les magic bytes d'un faux WAV grâce à un XOR à clé unique, puis découvrir qu'un signal morse n'était qu'un leurre — le vrai flag dormait dans les bits de poids faible du fichier audio.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Challenge de stéganographie à mener de façon méthodique, avec deux indices fournis au lancement :</p>
+      <ul>
+        <li><em>« I really like this West African country that hosts the Dove of Peace in its capital. Maybe if I had to choose a password, it would be the name of this country in leet code. »</em> — le pays visé est le Togo (dont la capitale, Lomé, abrite la Colombe de la Paix), le mot de passe attendu étant « togo » transposé en leetspeak.</li>
+        <li><em>« Look at the original file name. It seems like a WAV file. Do you know its magic bytes? Maybe if you take a look, you can use some encryption to retrieve the correct magic bytes and then recover the correct file. »</em> — le fichier dissimulé devrait être un <code>.wav</code>, mais ses magic bytes ont été altérés par un chiffrement à retrouver.</li>
+      </ul>
+
+      <h2>Reconnaissance</h2>
+      <p>Avant de casser quoi que ce soit, il faut une wordlist exhaustive de « togo » en leetspeak. Plutôt que d'utiliser un générateur en ligne, un script Python maison produit toutes les combinaisons possibles :</p>
+      <pre><code>from itertools import product
+
+def generer_leetcodes(mot):
+    mappings = {'a': ['a','4','@'],'e': ['e','3'],'i': ['i','1','!'],'o': ['o','0'],
+                's': ['s','5','$'],'t': ['t','7'],'g': ['g','9','6'],'l': ['l','1'],
+                'z': ['z','2'],'b': ['b','8'],'h': ['h','#'],'x': ['x','*']}
+    mot = mot.lower()
+    alternatives = [mappings.get(c, [c]) for c in mot]
+    leetcodes = [''.join(combo) for combo in product(*alternatives)]
+    return sorted(set(leetcodes))
+
+mot = "TOGO"
+resultats = generer_leetcodes(mot)
+print(f"Tous les leetcodes du mot '{mot}': {len(resultats)} variations")</code></pre>
+      <p>Cette wordlist personnalisée est ensuite soumise à <code>stegseek</code> pour une attaque par dictionnaire ciblée sur l'image du challenge :</p>
+      <pre><code>stegseek --crack chemin/de/votre/image --wordlist /chemin/de/votre/dictionnaire/personnalise</code></pre>
+      <p>Succès : la passphrase correcte est trouvée (variante leetspeak de « togo »), ce qui permet d'extraire le fichier dissimulé.</p>
+
+      <h2>Démarche</h2>
+      <h3>Phase 2 — un .wav qui n'en est pas un</h3>
+      <p>Le fichier extrait porte l'extension <code>.wav</code>, mais un passage à l'outil <code>file</code> révèle une tout autre réalité : il s'agit en fait d'un <strong>fichier texte</strong> déguisé en WAV — les magic bytes ne mentent jamais. Ouvert dans un éditeur, le contenu ressemble fortement à du <strong>base64</strong>. Décodage avec CyberChef (<code>From Base64</code>), puis passage en <strong>hex dump</strong> pour observer les magic bytes en clair.</p>
+      <p>Le résultat est intrigant : la signature attendue d'un fichier WAV (<code>RIFF…WAVE</code>) n'apparaît pas correctement — le fichier devrait être un WAV, mais ne l'est pas encore en l'état. Une modification manuelle de la première ligne permet d'obtenir une signature qui ressemble à celle d'un <code>.wav</code>, mais le fichier reste illisible une fois téléchargé : la correction à la main ne suffit pas, il manque un déchiffrement en bonne et due forme.</p>
+
+      <h3>Phase 3 — retrouver la clé XOR à partir des magic bytes</h3>
+      <p>Hypothèse retenue : le fichier original a été XORé avec une clé à un octet. Comme les magic bytes attendus d'un WAV sont connus (<code>RIFF</code> / <code>WAVE</code>), il est possible de bruteforcer les 256 valeurs possibles et de ne garder que celle qui restitue cette signature :</p>
+      <pre><code>data = open("decoded.bin", "rb").read()
+for key in range(256):
+    out = bytes(b ^ key for b in data)
+    if out[:4] == b"RIFF" and out[8:12] == b"WAVE":
+        print("[+] CLE TROUVÉE :", hex(key))
+        with open("extracted.wav", "wb") as f:
+            f.write(out)
+        print("[+] WAV extrait -> extracted.wav")
+        break</code></pre>
+      <pre><code>[+] CLE TROUVÉE : 0xe
+[+] WAV extrait → extracted.wav</code></pre>
+      <p>Vérification dans CyberChef avec un XOR à la clé <code>0x0e</code> : le fichier entier reconstitue bien l'en-tête <code>RIFF…WAVEfmt</code>, sans qu'aucune retouche manuelle n'ait été nécessaire cette fois. Le fichier audio obtenu est propre et se lit sans erreur.</p>
+
+      <h3>Fausse piste : le morse n'est qu'un leurre</h3>
+      <p>À l'écoute, le fichier WAV restauré contient clairement du morse. Décodage avec un outil en ligne de décodage morse audio : le texte obtenu ressemble... à l'hymne national togolais, sans aucun flag à la clé. Piste abandonnée — le morse n'était qu'un clin d'œil thématique (cohérent avec l'indice sur le Togo), pas le vecteur du flag.</p>
+
+      <h3>Phase 4 — le vrai flag est caché en LSB</h3>
+      <p>Hypothèse suivante : l'information est dissimulée dans les <strong>bits de poids faible</strong> (LSB) du signal audio. Utilisation de <code>wavsteg</code> (via <code>stegolsb</code>), un outil de stéganographie audio qui exploite les LSB des échantillons :</p>
+      <pre><code>stegolsb wavsteg -r -i extracted.wav -o output.txt -n 2 -b 100</code></pre>
+      <pre><code>Files read               in 0.27s
+Recovered 100 bytes      in 0.00s
+Written output file      in 0.02s</code></pre>
+      <p>La lecture du fichier <code>output.txt</code> généré révèle enfin le flag.</p>
+
+      <h2>Solution</h2>
+      <p>Chaîne complète : wordlist leetspeak sur mesure → <code>stegseek --crack</code> → extraction d'un faux <code>.wav</code> en réalité du base64 → décodage et identification de magic bytes corrompus → bruteforce de la clé XOR à partir de la signature WAV attendue → fichier audio restauré → le morse contenu est un leurre thématique → extraction LSB avec <code>wavsteg</code> sur le WAV restauré → flag.</p>
+      <p class="flag-masked">Flag : NCTF{••••••••••••••••••••••••••••••••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <ul>
+        <li>Chaque indice compte : le lien vers le Togo et vers un fichier <code>.wav</code> a orienté toute la méthodologie, jusqu'au clin d'œil (l'hymne national) qui s'est révélé être un leurre.</li>
+        <li>Générer sa propre wordlist ciblée (ici en leetspeak) bat souvent une wordlist générique pour une attaque par dictionnaire précise.</li>
+        <li>Vérifier qu'un fichier correspond réellement à son extension via ses magic bytes est indispensable — les apparences sont trompeuses.</li>
+        <li>Quand des magic bytes connus sont altérés, ils constituent un excellent oracle pour bruteforcer une clé XOR à un octet.</li>
+        <li>Un indice « sonore » évident (ici le morse) peut être un leurre : il ne faut pas s'arrêter à la première piste qui « a l'air de marcher » si elle ne produit pas de flag.</li>
+        <li>La stéganographie audio LSB (<code>wavsteg</code>) reste un classique à tester systématiquement sur tout fichier WAV suspect.</li>
+      </ul>
+
+      <h2>Outils utilisés</h2>
+      <p>Python (génération de wordlist, bruteforce XOR), <code>stegseek</code>, <code>file</code>, CyberChef (Base64, hex dump, XOR), décodeur morse audio en ligne, <code>wavsteg</code> / <code>stegolsb</code>.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

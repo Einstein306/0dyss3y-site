@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let's Talk Steganography! — 0dyss3y</title>
+<meta name="description" content="A methodology guide to steganography for CTF: tools (steghide, stegseek, zsteg, binwalk...), file types, training platforms — by Joël Ekoué Kouvahe (0dyss3y).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/en/articles/parlons-steganographie.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/articles/parlons-steganographie.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/articles/parlons-steganographie.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/articles/parlons-steganographie.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Let's Talk Steganography! — 0dyss3y">
+<meta property="og:description" content="A methodology guide to steganography for CTF: tools, file types, training platforms.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/en/articles/parlons-steganographie.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="../projets.html">Projects</a>
+      <a href="../writeups.html">Writeups</a>
+      <a href="../parcours.html">Journey</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../articles/parlons-steganographie.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="parlons-steganographie.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../articles.html">Articles</a> / Let's Talk Steganography!</nav>
+      <header>
+        <div class="card-meta"><span>Guide</span><span>·</span><span>Cybersec Club training session</span></div>
+        <h1>Let's Talk Steganography!</h1>
+        <p class="lede">Methodology, tools and training platforms for tackling steganography challenges in CTF — adapted from a training session given at the club.</p>
+      </header>
+
+      <article class="article-body">
+        <h2>Practicing CTF: the platforms</h2>
+        <p>There's no shortage of training platforms. To practice regularly:</p>
+        <ul>
+          <li><a class="inline-link" href="https://play.picoctf.org/practice" target="_blank" rel="noopener">picoCTF — practice</a></li>
+          <li><a class="inline-link" href="https://www.root-me.org/fr/Challenges/" target="_blank" rel="noopener">Root-Me — Challenges</a></li>
+          <li><a class="inline-link" href="https://hackropole.fr/fr/challenges/" target="_blank" rel="noopener">Hackropole</a></li>
+          <li><a class="inline-link" href="https://app.hackthebox.com/challenges" target="_blank" rel="noopener">Hack The Box — Challenges</a></li>
+          <li><a class="inline-link" href="https://cybertalents.com/challenges" target="_blank" rel="noopener">CyberTalents</a></li>
+          <li><a class="inline-link" href="https://imaginaryctf.org/" target="_blank" rel="noopener">ImaginaryCTF</a></li>
+          <li><a class="inline-link" href="https://ringzer0ctf.com/challenges" target="_blank" rel="noopener">RingZer0 CTF</a></li>
+          <li><a class="inline-link" href="https://www.newbiecontest.org/index.php?page=challenges&cat=7" target="_blank" rel="noopener">NewbieContest</a></li>
+        </ul>
+        <p>And of course the archived IPNET Cyber Battle challenges, great for practicing on problems the club community has already solved.</p>
+
+        <h2>What is steganography?</h2>
+        <p>It's the art of hiding information inside a carrier — an image, an audio file, a text — so that its very presence goes unnoticed. Unlike encryption, which makes a message unreadable but still visible, steganography aims to make the message invisible altogether.</p>
+
+        <h3>steghide: hiding and extracting in images/audio</h3>
+        <p><code>steghide</code> is a free, open-source tool that hides secret data inside JPEG, BMP, WAV or AU files.</p>
+        <p>Example: hiding the contents of <code>secret.txt</code> inside <code>picture.jpg</code>.</p>
+        <pre><code>steghide --embed -cf picture.jpg -ef secret.txt</code></pre>
+        <p>The operation requires a <strong>passphrase</strong>. Without it, nobody can read the hidden information — which is why using a strong passphrase matters. To extract the information (with the right passphrase):</p>
+        <pre><code>steghide extract –sf image.jpeg</code></pre>
+
+        <h3>stegseek: detecting and cracking the passphrase</h3>
+        <p><code>stegseek</code> checks whether a file contains data hidden by <code>steghide</code>, and recovers the passphrase through a dictionary attack if you don't know it.</p>
+        <p>Check for a hidden file:</p>
+        <pre><code>stegseek --seed image.jpg</code></pre>
+        <p>There's no magic: you try a list of passphrases (a wordlist). If the right one is in there, you've got it. One of the best-known wordlists is <code>rockyou.txt</code>.</p>
+        <pre><code>stegseek --crack mon_image.jpg --wordlist /usr/share/wordlists/mon_dictionnaire.txt
+
+# with the default wordlist (rockyou.txt)
+stegseek mon_image2.jpg</code></pre>
+
+        <figure>
+          <img src="../../assets/img/articles/steganographie-stegseek.webp" alt="Illustration of stegseek running against an image containing hidden data" width="900" height="511" loading="lazy">
+        </figure>
+
+        <h2>Always check the real file type</h2>
+        <p>Every file has a <strong>signature</strong> — its ID card — which never changes, unlike its extension. The extension only helps the OS pick a program: if Windows sees a <code>.docx</code>, it'll try to open it with Word; if it sees a <code>.pcap</code>, with Wireshark.</p>
+        <p>Renaming an image to <code>.docx</code> doesn't turn it into a real Word file — Windows will fail to open it, because the actual signature doesn't match. That's why the <code>file</code> command matters: it reads a file's real signature, regardless of its extension.</p>
+        <pre><code>file suspicious_file</code></pre>
+        <p>Always check what type of file you're dealing with before picking an analysis method. A list of known file signatures is available on <a class="inline-link" href="https://en.wikipedia.org/wiki/List_of_file_signatures" target="_blank" rel="noopener">Wikipedia</a>.</p>
+
+        <h2>Audio files (.mp3, .wav)</h2>
+        <p>There's no single method: you first need to precisely identify the file type, then analyze it.</p>
+        <ul>
+          <li><strong>Sonic Visualiser</strong> — examines audio files and applies filters (spectrogram, etc.)</li>
+          <li><strong>Audacity</strong> — another, very accessible audio analysis tool</li>
+        </ul>
+        <p>It's also possible to hide information using the LSB (least significant bit) technique. The <a class="inline-link" href="https://github.com/ragibson/Steganography#WavSteg" target="_blank" rel="noopener">WavSteg</a> tool extracts this data:</p>
+        <pre><code>stegolsb wavsteg -r -i my_file.wav -o output.txt -n 1 -b 1000</code></pre>
+
+        <h2>.png files</h2>
+        <p>Go-to tools: <code>zsteg</code>, <code>stegsolve</code>, <code>tweakPNG</code>.</p>
+
+        <h2>Basic commands worth knowing</h2>
+        <ul>
+          <li><code>binwalk</code> — examines a file's contents and can extract embedded data (<code>binwalk -e my_file</code> to extract).</li>
+          <li><code>strings</code> — shows the printable ASCII character sequences readable in a file.</li>
+          <li><code>exiftool</code> — displays a file's metadata.</li>
+        </ul>
+
+        <h2>.txt files: don't trust your eyes</h2>
+        <p>The <code>stegsnow</code> tool hides messages in ASCII text by appending spaces and tabs at the end of lines — invisible in most text editors. Combined with encryption, the message stays unreadable even once detected.</p>
+        <pre><code># Hide a message
+stegsnow -C -m "secret message" -p "passphrase" input.txt output.txt
+
+# Extract the message
+stegsnow -C -p 'passphrase' output.txt</code></pre>
+
+        <h2>Online tools, your friends</h2>
+        <ul>
+          <li><a class="inline-link" href="https://www.aperisolve.com/" target="_blank" rel="noopener">Aperisolve</a> — automatically runs several steganography tools against an image (<code>zsteg</code>, <code>steghide</code>, <code>outguess</code>, <code>exiftool</code>, <code>binwalk</code>, <code>foremost</code>, <code>strings</code>). Their <a class="inline-link" href="https://www.aperisolve.com/cheatsheet/" target="_blank" rel="noopener">cheatsheet</a> is especially handy.</li>
+          <li><a class="inline-link" href="https://dcode.fr/" target="_blank" rel="noopener">dCode</a> — useful in both cryptography and steganography, especially to <a class="inline-link" href="https://www.dcode.fr/identification-chiffrement" target="_blank" rel="noopener">identify a cipher type</a>.</li>
+        </ul>
+
+        <h2>Going further</h2>
+        <p>The <a class="inline-link" href="https://primer.picoctf.org/" target="_blank" rel="noopener">picoCTF primer</a> is a solid entry point to train on strong fundamentals, across all categories.</p>
+
+        <h2>Key takeaways</h2>
+        <p>Facing a steganography challenge: check the real file type with <code>file</code>, look at the metadata (<code>exiftool</code>), search for hidden text (<code>strings</code>, <code>binwalk</code>), then apply the tools specific to the format (steghide/stegseek for standard images, zsteg for PNG, WavSteg for audio, stegsnow for text). And always use a strong passphrase when hiding information yourself.</p>
+      </article>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Secondary navigation"><a href="../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

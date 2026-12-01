@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easy Web to Start — 0dyss3y</title>
+<meta name="description" content="CTF Web writeup: robots.txt, uncommon HTTP methods and exfiltration via TRACE to piece together a flag split in two — Ipnet CyberBattle, by 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/easy-web-to-start.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/easy-web-to-start.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/easy-web-to-start.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/easy-web-to-start.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Easy Web to Start — 0dyss3y">
+<meta property="og:description" content="Web: robots.txt, uncommon HTTP methods and exfiltration via TRACE to piece together a flag split in two.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/easy-web-to-start.html">
+<meta property="og:image" content="../../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../../index.html">Home</a>
+      <a href="../../projets.html">Projects</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Journey</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../../writeups/ctf/easy-web-to-start.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="easy-web-to-start.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Easy Web to Start</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">WEB</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Author: Shadowalker</span>
+        </div>
+        <h1>Easy Web to Start</h1>
+        <p class="lede">A "boring" <code>robots.txt</code> that reveals a deliberately forbidden path and half a flag, then a rarely-enabled HTTP method — <code>TRACE</code> — which, by echoing the request exactly as it was received, hands over the second half.</p>
+      </header>
+
+      <h2>Context &amp; prompt</h2>
+      <p>The goal is to find a flag hidden on a server reachable at <code>64.23.251.10:3000</code>. The challenge is approached like a mini web pentest, with a structured methodology: reconnaissance, technology fingerprinting, endpoint enumeration, HTTP method analysis, then exploitation. The point isn't just to find the flag, but to understand what the challenge is technically testing.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>First instinct facing a web server in a CTF: check connectivity, look at the HTTP headers, identify the technologies in use, and test the HTTP methods. First request:</p>
+      <pre><code>curl -X POST http://64.23.251.10:3000/</code></pre>
+      <p>The response headers point to a Python backend, probably a Flask application, on an environment that smells like default configuration. The next logical question: does the server accept HTTP methods other than GET? HTTP methods can indeed reveal hidden endpoints, misconfigurations, vulnerabilities (PUT, DELETE, TRACE enabled), or unexpected behavior.</p>
+      <p><code>POST</code> on the root fails. Rather than stopping there, an explicit query of the allowed methods:</p>
+      <pre><code>curl -X OPTIONS http://64.23.251.10:3000/ -i</code></pre>
+      <p>Response: <code>GET</code>, <code>HEAD</code> and <code>OPTIONS</code> are allowed on the root, <code>POST</code> is not. Nothing unusual on the root itself at this stage.</p>
+
+      <h2>Approach</h2>
+      <h3>Exploring the content and the robots.txt lead</h3>
+      <p>Simple retrieval of the page:</p>
+      <pre><code>curl http://64.23.251.10:3000/ -i</code></pre>
+      <p>The HTML reveals a menu (<code>/about</code>, <code>/contact</code>) and an odd message: <em>"3ssow7r3ou website is under maintenance!"</em> — a string that looks like leetspeak and doesn't match anything in the main navigation. Information kept in mind as a potential clue.</p>
+      <p>Next stop, the <code>robots.txt</code> file, to look for hidden endpoints:</p>
+      <pre><code>curl http://64.23.251.10:3000/robots.txt</code></pre>
+      <p>The file contains a <code>User-agent: *</code> rule and a <code>Disallow: /3ss0w7r3ou</code> directive — the endpoint guessed from the leetspeak message. A comment at the end of the file contains part of the flag. First misstep here: spotting the "IPNET" prefix, it was submitted on its own as if it were the whole flag — which obviously failed, since it was only the first half.</p>
+
+      <h3>Analyzing the hidden endpoint and the TRACE method</h3>
+      <p>Attempt to access <code>/3ss0w7r3ou</code> with GET and POST:</p>
+      <pre><code>curl http://64.23.251.10:3000/3ss0w7r3ou -i</code></pre>
+      <p>The server doesn't return "Not Found" but "Method Not Allowed" — a crucial difference: the resource does exist, only the method used (GET) isn't accepted. The response explicitly states that <code>TRACE</code> is enabled on this path, which is rarely the case in production and is a known security bad practice. Challenge logic: if GET fails but TRACE is listed as allowed, it's probably the expected method.</p>
+      <p>The <code>TRACE</code> method generally echoes the request exactly as the server received it — enough to reveal hidden content or internal information:</p>
+      <pre><code>curl -X TRACE http://64.23.251.10:3000/3ss0w7r3ou -i</code></pre>
+      <p>The server does echo the request back, which contains the second part of the flag — the piece still missing after the discovery in <code>robots.txt</code>.</p>
+
+      <h3>Verification with Burp Suite</h3>
+      <p>The same chain was replayed in Burp Suite to confirm the results obtained on the command line: intercepting the initial request via the Proxy, sending it to Repeater, then modifying the request to target <code>/robots.txt</code> and <code>/3ss0w7r3ou</code> in turn. Repeater visually confirms the two signals already observed with <code>curl</code>: the <code>Disallow: /3ss0w7r3ou</code> directive and the comment containing the first half of the flag in <code>robots.txt</code>, then the shift from "Method Not Allowed" to an exploitable response once the <code>TRACE</code> method is used on the hidden endpoint, revealing the second half.</p>
+
+      <h2>Solution</h2>
+      <p>By assembling the part found in <code>robots.txt</code> with the one obtained via the <code>TRACE</code> request's echo, the complete flag is reconstructed.</p>
+      <p class="flag-masked">Flag: IPNET{••••••••••••••••••••••••••••••••••••}</p>
+
+      <h2>What I take away from it</h2>
+      <p>Never charge in head-first: starting with reconnaissance, exploring endpoints, testing HTTP methods and analyzing every server response means nothing gets missed. A "meta" file as mundane as <code>robots.txt</code> can give a first clue, or even part of the flag — and it has to be read in full before submitting anything, or you risk burning an attempt on an incomplete flag. The distinction between "Not Found" and "Method Not Allowed" is a strong signal: the latter confirms the existence of a resource protected only by the HTTP method used. Uncommon methods like <code>TRACE</code> always deserve testing when they show up as allowed. Finally, combining <code>curl</code> for speed with Burp Suite for manipulating and verifying requests gives a more complete and more reliable picture of how the site behaves.</p>
+
+      <h2>Tools used</h2>
+      <p><code>curl</code>, Burp Suite (Proxy/Repeater), <code>robots.txt</code> analysis, directory/method fuzzing concepts (SecLists).</p>
+
+      <p class="signoff">This was Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Secondary navigation"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../../assets/js/main.js"></script>
+</body>
+</html>

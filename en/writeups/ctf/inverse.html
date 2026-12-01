@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inverse — 0dyss3y</title>
+<meta name="description" content="CTF Reverse writeup: anti-debug and assembly obfuscation on an ELF, shellcode hidden inside a PE, and two Android APKs (static XOR, then a smali patch of an AES check), by 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/inverse.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/inverse.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/inverse.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/inverse.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Inverse — 0dyss3y">
+<meta property="og:description" content="Reverse: ELF anti-debug, shellcode hidden inside a PE, and two Android APKs (static XOR then smali patch).">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/inverse.html">
+<meta property="og:image" content="../../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../../index.html">Home</a>
+      <a href="../../projets.html">Projects</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Journey</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../../writeups/ctf/inverse.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="inverse.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Inverse</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">REVERSE</span>
+          <span>Author: Shadowalker</span>
+        </div>
+        <h1>Inverse</h1>
+        <p class="lede">Four reverse engineering challenges solved as part of the same tournament: an anti-debug ELF riddled with assembly obfuscation, a Windows executable that hides its real code inside a disguised shellcode, and two Android APKs — one giving up its flag to a simple static XOR, the other requiring a binary (smali) patch to bypass three locked access checks.</p>
+      </header>
+
+      <h2>Context &amp; prompt</h2>
+      <p>Four separate files, four reverse engineering approaches: a 64-bit ELF binary (C/C++) with debugger detection and assembly obfuscation; a PE executable named "oscur.exe" (Samurai) that indirectly runs a shellcode to check a password; an Android APK "Neopasswd" that encrypts a notification with XOR; a second APK "Neopasswd2" that decrypts an AES message but only under three locked access conditions.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Initial identification of each target:</p>
+      <pre><code># Binaire 1 : ELF 64 bits, C/C++, non strippé mais fortement obfusqué à la décompilation (IDA)
+# oscur.exe : PE Windows classique en apparence, DIE ne détecte aucun compilateur C/C++ reconnu
+# neopasswd.apk / neopasswd2.apk : APK Android standards, décompilés avec JADX / apktool</code></pre>
+
+      <h2>Approach</h2>
+
+      <h3>Challenge 1 — anti-debug maze and assembly obfuscation (ELF)</h3>
+      <p>Analysis under IDA first reveals a classic anti-debugger check, reading <code>/proc/self/status</code> and looking for the <code>TracerPid</code> field:</p>
+      <pre><code>_BOOL8 sub_40147F() {
+    FILE *stream = fopen("/proc/self/status", "r");
+    if (!stream) return 0;
+    char s1[10]; char v4[254];
+    while (fgets(s1, 256, stream)) {
+        if (!strncmp(s1, "TracerPid:", 0xA)) {
+            int v1 = atoi(v4);
+            fclose(stream);
+            return v1 != 0;      // != 0 si un débogueur est attaché
+        }
+    }
+    fclose(stream);
+    return 0;
+}</code></pre>
+      <p>If <code>TracerPid</code> is nonzero (a debugger such as gdb/ltrace is attached), <code>main()</code> directly prints "Are you trying to cheat? Because I'm trying to cry." and exits — classic dynamic analysis under a debugger is therefore shut off from the start, forcing a return to pure static analysis.</p>
+      <p>The win condition goes through <code>sub_4020CC(5LL)</code>, whose return must be true, which itself depends on <code>sub_401574(14LL, *&amp;v2) == 23</code> — <strong>23</strong> corresponds precisely to the number of arguments/bytes passed in <code>main()</code>'s data stream, i.e. the expected length of the flag. But in IDA's pseudocode, the function <code>sub_401574</code> looks meaningless:</p>
+      <pre><code>long double __fastcall sub_401574(int a1) {
+    long double v1, result;
+    __debugbreak();
+    result = *a1 / v1;
+    time(a1);
+    for (i = 0; *(i - 0x5555444433332223LL); ++i);
+    return result;
+}</code></pre>
+      <p>This is <strong>deliberate assembly obfuscation</strong>: the <code>int 3</code> instructions (debugger trap) and the floating-point operations (<code>fsubp</code>, <code>fidivr</code>) injected into the flow break automatic decompilation into pseudo-C, forcing a line-by-line read of the raw assembly to reconstruct the real logic. Going deeper into the actual disassembly, three subroutines normalize and transform each character of the submitted flag:</p>
+      <pre><code>; normalisation : minuscule -> majuscule (- 0x20 si caractère <= 'z')
+; puis mapping caractère -> valeur :
+;   0-9  -> -= 0x30
+;   A-Z  -> -= 0x37
+;   {    -> 0x24
+;   }    -> 0x25
+;   _    -> 0x26
+; puis transformation mathématique finale : résultat = (a * 8 - a + 3) % 39
+;                                            ... soit (7*a + 3) % 39
+; et enfin : résultat = a ^ 0x66</code></pre>
+      <p>By rebuilding the transformation chain in Python, and checking it against the 23 hardcoded data bytes (<code>sub_401898</code>/equivalent):</p>
+      <pre><code>def reverse_flag(data):
+    recovered = []
+    for val in data:
+        v = val ^ 0x66                       # étape 1 : inverse XOR
+        x = next(x for x in range(39) if (7 * x + 3) % 39 == v)  # étape 2 : inverse mod
+        if 0 <= x <= 9:    c = chr(x + 0x30)  # étape 3 : inverse mapping
+        elif 10 <= x <= 35: c = chr(x + 0x37)
+        elif x == 0x24: c = '{'
+        elif x == 0x25: c = '}'
+        elif x == 0x26: c = '_'
+        recovered.append(c)
+    return ''.join(recovered)
+
+data = [0x67, 0x6F, 0x6D, 0x78, 0x73, 0x42, 0x72, 0x45, 0x6C, 0x62, 0x45,
+        0x6D, 0x63, 0x7E, 0x45, 0x6E, 0x7E, 0x46, 0x45, 0x42, 0x76, 0x6C, 0x7A]
+print("Flag:", reverse_flag(data))</code></pre>
+
+      <h3>Challenge 2 — Samurai: shellcode hidden inside a PE</h3>
+      <p>Under DIE, <code>oscur.exe</code> shows no sign of C/C++ compilation or any other recognized compiler. In IDA, <code>main()</code> chains a series of comically intimidating messages ("Removing System32", "Sending bitcoin to MCTF Admins"...) before loading and running a block of data in executable memory:</p>
+      <pre><code>int __fastcall main(int argc, const char **argv) {
+    _main();
+    if (argc == 2) {
+        puts("Nannnnn je deconne le password ne sert a rien");
+        ...
+        LPVOID v4 = VirtualAlloc(0, 0xD1600, 0x1000, 0x40);
+        memcpy(v4, &shellcode, 0xD1600);
+        (v4)();                      // exécution indirecte du shellcode
+        return 0;
+    }
+    printf("Usage: %s password\n", *argv);
+    return 1;
+}</code></pre>
+      <p>The password passed as an argument is in fact never used for the check: it's the embedded <strong>shellcode</strong>, 857,600 bytes long, that holds the entire real logic. To analyze it, it has to be extracted from the host binary: locating the PE signature <code>4D 5A</code> ("MZ") within the data, then extracting the block up to the 857,600th byte to rebuild a second, fully standalone executable, <code>shellcode.exe</code>, analyzable on its own.</p>
+      <p>In <code>shellcode.exe</code>, there's no <code>main()</code> but an almost-empty-looking <code>start()</code> function. Searching the strings, "Nah I'd Win" leads to the function that prints the success message:</p>
+      <pre><code>if (RegOpenKeyExA(HKEY_CURRENT_USER, "I Really Want to Stay at Your House", 0, 0x20019, &hKey)) {
+    sub_140001688(a1, a4);
+} else {
+    v4 = sub_140001898(&v8);
+    v5 = sub_140015A10(v4);
+    MessageBoxA(0, v5, "Nah I'd Win", 0x40);   // affichage du flag déchiffré
+}</code></pre>
+      <p>The two key functions: <code>sub_140001898()</code> stores a hardcoded 17-byte encrypted block, <code>sub_140015920()</code> applies an XOR with an 8-byte key, itself hardcoded. The logic: at check time, the shellcode XORs the data with the key and compares the result against what's expected. Reversing that XOR is all it takes.</p>
+      <pre><code>data = [0x7A,0x32,0x8F,0xB9,0x52,0x8F,0x21,0x62,0x54,0x3C,0xB4,0x91,0x6F,0x8B,0x04,0x70,0x37]
+key  = [0x37,0x71,0xDB,0xFF,0x29,0xDF,0x53,0x0D]
+
+for i in range(len(data)):
+    print(chr(data[i] ^ key[i % len(key)]), end="")</code></pre>
+
+      <h3>Challenge 3 — Neopasswd: static XOR in an Android APK</h3>
+      <p><code>MainActivity</code> holds nothing of interest. The useful piece sits in <code>NotificationsFragment</code>, which encrypts a notification with a fixed XOR key for obfuscation purposes:</p>
+      <pre><code>private byte[] encryptNotification(byte[] toEncrypt) {
+    byte[] encrypted = new byte[toEncrypt.length];
+    for (int i = 0; i < encrypted.length; i++) {
+        encrypted[i] = (byte) (toEncrypt[i] ^ 66);
+    }
+    return encrypted;
+}
+
+byte[] bArr = {15, 1, 22, 4, 57, 115, 54, 119, 29, 17, 55, 18, 113, 48, 29, 113,
+                35, 49, 59, 29, 54, 114, 29, 4, 115, 44, 38, 29, 17, 113, 33, 48,
+                39, 54, 119, 63};</code></pre>
+      <p>The flag is encoded once, with a constant XOR key of <code>66</code>, hardcoded in the same file as the encrypted data — no dynamic protection at all, a simple reverse XOR is enough:</p>
+      <pre><code>data = [15,1,22,4,57,115,54,119,29,17,55,18,113,48,29,113,35,49,59,29,
+        54,114,29,4,115,44,38,29,17,113,33,48,39,54,119,63]
+key = 66
+for b in data:
+    print(chr(b ^ key), end="")</code></pre>
+
+      <h3>Challenge 4 — Neopasswd2: smali patch to bypass a locked AES decryption</h3>
+      <p>Decompilation via JADX. A "fab" button only reveals an AES-decrypted message if three conditions are met simultaneously:</p>
+      <pre><code>public void onClick(View view) {
+    if (!MainActivity.this.isAdmin) { /* refus */ return; }
+    if (!this.firstClick) {
+        String decrypted = MainActivity.this.tryDecrypt("Mszhl+UnftsTwm7Ule0V28WQMptqd8uoc4AbDSBKavw=");
+        if (decrypted != null) { /* affiche le flag */ }
+        else { /* refus */ }
+    }
+    ...
+}
+
+public String tryDecrypt(String base64Data) {
+    byte[] encrypted = Base64.decode(base64Data, 0);
+    if (encrypted.length > getMaxAllowedLength()) return null;   // getMaxAllowedLength() == 3
+    byte[] key = getObfuscatedString().getBytes("UTF-8");        // clé native (JNI), non triviale à extraire
+    Cipher cipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
+    cipher.init(2, new SecretKeySpec(key, "AES"));
+    return new String(cipher.doFinal(encrypted), "UTF-8").trim();
+}</code></pre>
+      <p>Three cumulative obstacles: <code>isAdmin</code> must be true (a status determined via a <code>ContentResolver</code> on a local database); <code>firstClick</code> must already have flipped to false (meaning a first click has to have happened); and above all <code>getMaxAllowedLength()</code> returns <strong>3</strong>, while the base64-encoded ciphertext decodes to far more than that — so the condition <code>encrypted.length &gt; 3</code> is <em>always true</em>, which makes <code>tryDecrypt()</code> fail on a <code>return null</code> before it ever reaches the AES decryption. Through the normal application path, this decryption is **deliberately impossible**.</p>
+      <p>The AES key itself comes from a native library (JNI, <code>getObfuscatedString()</code>) — rather than reverse-engineering it, it's more direct to patch the logical conditions that block access, by editing the smali bytecode after disassembling with <code>apktool</code>:</p>
+      <pre><code>$ apktool d neopasswd2.apk -o app_src</code></pre>
+      <p>Three fixes applied inside <code>app_src/smali_classes3/com/example/neopasswd2/</code>:</p>
+      <pre><code>; 1) MainActivity.smali — forcer isAdmin à true dans le constructeur
+;    avant : const/4 v0, 0x0   (puis iput-boolean v0 -> isAdmin)
+;    après : const/4 v0, 0x1
+
+; 2) MainActivity$1.smali — neutraliser le test sur firstClick
+;    avant : if-eqz v0, :cond_1
+;    après : goto :cond_1
+
+; 3) MainActivity.smali — relever la limite de taille du message chiffré
+;    méthode getMaxAllowedLength()
+;    avant : const/4 v0, 0x3
+;    après : const/16 v0, 0xff</code></pre>
+      <p>Rebuilding, then mandatory re-signing (a modified APK is no longer signed by the original key):</p>
+      <pre><code>$ apktool b app_src -o app_patched.apk
+$ keytool -genkeypair -v -keystore my-release-key.keystore -keyalg RSA -keysize 2048 -validity 10000 -alias my-key-alias
+$ apksigner sign --ks my-release-key.keystore --out app_signed.apk app_patched.apk</code></pre>
+      <p>Running <code>app_signed.apk</code> on Android Studio: the three conditions are now satisfied, the button shows the AES-decrypted text — the native key itself never had to be extracted or understood, only the access-control logic around the encryption was changed.</p>
+
+      <h2>Solution</h2>
+      <p>All four flags recovered, each masked per the publication policy:</p>
+      <p class="flag-masked">Flag (Challenge 1): MCTF{••••••••••••••}</p>
+      <p class="flag-masked">Flag (Challenge 2 — Samurai): MCTF{•••••••••••}</p>
+      <p class="flag-masked">Flag (Challenge 3 — Neopasswd): MCTF{••••••••••••••••••••••••••••}</p>
+      <p class="flag-masked">Decrypted message (Challenge 4 — Neopasswd2): ••••••••••••••••••••</p>
+
+      <h2>What I take away from it</h2>
+      <p>These four challenges cover very different facets of reverse engineering: anti-debugger defenses (reading <code>TracerPid</code>) only protect against dynamic analysis, never against a patient static read of the assembly, even when deliberately obfuscated with junk instructions (<code>int 3</code>, floating-point operations) that break automatic decompilation but not raw disassembly. An apparently "harmless" executable can hide an entire second PE encoded as shellcode — always check for an <code>MZ</code> signature buried in the data before concluding that a binary does "nothing." Finally, on Android, a client-side-only access control (patchable smali) never truly protects a decryption, even when the key itself remains out of reach: it's enough to bypass the logic leading to it, not necessarily the encryption itself.</p>
+
+      <h2>Tools used</h2>
+      <p>IDA Pro, DIE (Detect It Easy), <code>apktool</code>, JADX, Android Studio, <code>keytool</code>, <code>apksigner</code>, Python (rebuilding the XOR/modular transformations).</p>
+
+      <p class="signoff">This was Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Secondary navigation"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../../assets/js/main.js"></script>
+</body>
+</html>

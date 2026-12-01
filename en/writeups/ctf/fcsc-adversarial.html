@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCSC — AdveRSArial — 0dyss3y</title>
+<meta name="description" content="CTF Crypto writeup: RSA with sparse prime factors, polynomial factoring instead of integer factoring — FCSC, by 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/fcsc-adversarial.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/fcsc-adversarial.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/fcsc-adversarial.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/fcsc-adversarial.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="FCSC — AdveRSArial — 0dyss3y">
+<meta property="og:description" content="Crypto: RSA with sparse prime factors, polynomial factoring instead of integer factoring.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/fcsc-adversarial.html">
+<meta property="og:image" content="../../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../../index.html">Home</a>
+      <a href="../../projets.html">Projects</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Journey</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../../writeups/ctf/fcsc-adversarial.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="fcsc-adversarial.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../writeups.html#ctf">Writeups</a> / CTF / FCSC — AdveRSArial</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">CRYPTO</span>
+          <span>FCSC — AdveRSArial (Baby)</span><span>·</span><span>Author: Shadowalker</span>
+        </div>
+        <h1>FCSC — AdveRSArial</h1>
+        <p class="lede">A "textbook" RSA whose modulus <code>n</code> is abnormally sparse in binary — the signature of a homemade prime-generation routine, which turns an impossible integer factorization into a plain polynomial one.</p>
+      </header>
+
+      <h2>Context &amp; prompt</h2>
+      <p>Crypto category, "Baby" variant. The prompt is deliberately ambiguous: <em>"I've honed my RSA skills, but I'm not sure my sparse way of generating numbers is all that clever. Can you confirm?"</em> Three values are given — <code>n</code>, <code>e = 65537</code> and <code>c</code> — but no generation script. The only hints are textual: "RSA" hidden inside the name "AdveRSArial", and the word "sparse".</p>
+
+      <h2>Reconnaissance</h2>
+      <p>First thing to check, the size of <code>n</code>:</p>
+      <pre><code>&gt;&gt;&gt; n.bit_length()
+1025</code></pre>
+      <p><code>n</code> is about 1025 bits, so <code>p</code> and <code>q</code> are each around 512 bits — nothing unusual so far. The usual leads are quickly ruled out: no collision found after 200,000 iterations of Fermat's attack (<code>p</code> and <code>q</code> close together), and no prime factor below 200,000. These failures are expected: the weakness isn't of that kind.</p>
+
+      <h2>Approach</h2>
+      <h3>The real hint: "sparse"</h3>
+      <p>In French, "creux/creuse" translates to "sparse": few bits set to 1. Counting the bits in <code>n</code>'s binary representation gives the answer:</p>
+      <pre><code>&gt;&gt;&gt; bin(n).count('1'), n.bit_length()
+(49, 1025)</code></pre>
+      <p>Only 49 bits set to 1 out of 1025! A randomly drawn 1025-bit number would contain roughly 512. So <code>n</code> is abnormally sparse — which is only possible if the factors <code>p</code> and <code>q</code> are themselves sparse (few powers of 2 in their binary form), and their product doesn't generate too many carries during multiplication. That's the signature of a generation scheme like <code>p = 2**511 + 2**a1 + ... + 1</code>, with only a handful of terms.</p>
+
+      <h3>The attack: factoring a polynomial instead of an integer</h3>
+      <p>The core idea: <code>n</code> in base 2 can be read as a polynomial evaluated at <code>x = 2</code>:</p>
+      <pre><code>n = somme(d_i * 2^i)   &lt;=&gt;   P(x) = somme(d_i * x^i),   n = P(2)</code></pre>
+      <p>If <code>p</code> and <code>q</code> are sparse and there are no (or very few) carries during binary multiplication, then <code>n</code>'s polynomial decomposition is exactly the product of <code>p</code>'s and <code>q</code>'s polynomial decompositions: <code>N(x) = P(x) · Q(x)</code>. And here's a genuine algorithmic shortcut: factoring a sparse polynomial with integer coefficients is infinitely easier than factoring a large integer — no sieve, no elliptic curves, a plain polynomial factoring algorithm is enough.</p>
+      <p><strong>Step 1</strong> — rebuild <code>n</code>'s polynomial from its bits:</p>
+      <pre><code>digits = []
+x = n
+while x:
+    digits.append(x & 1)
+    x >>= 1
+# digits[i] = 1 si le bit i de n est à 1
+# le polynôme est : sum(digits[i] * x**i)</code></pre>
+      <p><strong>Step 2</strong> — factor that polynomial over the integers, with Sage:</p>
+      <pre><code>x = var('x')
+poly = sum(e * x**i for i, e in enumerate(Integer(n).digits(2)))
+poly.factor_list()</code></pre>
+      <p>Result:</p>
+      <pre><code>[(x^513 + x^348 + x^327 + x^313 + x^249 + x^212 + 1, 1),
+ (x^511 + x^494 + x^445 + x^359 + x^320 + x^49 + 1, 1)]</code></pre>
+      <p>Two factors, each with 7 terms — consistent with the 49 bits (7 × 7) counted in <code>n</code>, with no crossed-term collisions.</p>
+      <p><strong>Step 3</strong> — evaluate each factor at <code>x = 2</code> to recover <code>p</code> and <code>q</code>:</p>
+      <pre><code>p = (x**513 + x**348 + x**327 + x**313 + x**249 + x**212 + 1)(x=2)
+q = (x**511 + x**494 + x**445 + x**359 + x**320 + x**49 + 1)(x=2)
+
+assert p * q == n</code></pre>
+
+      <h2>Solution</h2>
+      <p>With <code>p</code> and <code>q</code> in hand, RSA decryption becomes trivial again:</p>
+      <pre><code>from sympy import isprime
+
+p_exps = [513, 348, 327, 313, 249, 212, 0]
+q_exps = [511, 494, 445, 359, 320, 49, 0]
+
+p = sum(1 &lt;&lt; i for i in p_exps)
+q = sum(1 &lt;&lt; i for i in q_exps)
+
+assert p * q == n
+assert isprime(p) and isprime(q)
+
+phi = (p - 1) * (q - 1)
+d = pow(e, -1, phi)
+m = pow(c, d, n)
+
+flag = m.to_bytes((m.bit_length() + 7) // 8, "big")
+print(flag)</code></pre>
+      <p class="flag-masked">Flag: FCSC{••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••}</p>
+
+      <h2>What I take away from it</h2>
+      <p>A "normal-sized" RSA modulus guarantees nothing if the prime-generation process introduces a detectable structure — here, an abnormally low bit density. Reading <code>n</code> in binary as a polynomial rather than as an integer completely changes the problem's difficulty class: polynomial factoring (near-trivial) replaces integer factoring (intractable). This technique does have a clear limit though: it only works if the binary product <code>p × q</code> generates virtually no carries, meaning <code>p</code> and <code>q</code> share no identical power-of-2 term. In the harder variant of this challenge ("Kiddo"), the factors do share common terms, which breaks this direct factoring and forces a bit-by-bit combinatorial search (meet-in-the-middle style).</p>
+
+      <h2>Tools used</h2>
+      <p>Python (<code>sympy</code>), Sage (<code>factor_list</code> on an integer polynomial), manual algebra.</p>
+
+      <p class="signoff">This was Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Secondary navigation"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../../assets/js/main.js"></script>
+</body>
+</html>

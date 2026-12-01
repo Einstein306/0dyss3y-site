@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligent dois-tu ! — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Stéganographie : exploration des plans de bits avec Stegsolve pour révéler un QR code caché dans un PNG — Ipnet CyberBattle, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/intelligent-dois-tu.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/intelligent-dois-tu.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/intelligent-dois-tu.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/intelligent-dois-tu.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intelligent dois-tu ! — 0dyss3y">
+<meta property="og:description" content="Stéganographie : Stegsolve et exploration des plans de bits pour révéler un QR code caché dans un PNG.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/intelligent-dois-tu.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="intelligent-dois-tu.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/intelligent-dois-tu.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Intelligent dois-tu !</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">STÉGANOGRAPHIE</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Intelligent dois-tu !</h1>
+        <p class="lede">Ni les métadonnées ni <code>binwalk</code> ne donnent quoi que ce soit sur ce PNG — il a fallu défiler plan de bits par plan de bits dans Stegsolve pour voir apparaître, canal après canal, un QR code dissimulé en LSB.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Le challenge fournit une seule image, <code>intelligent_dois_tu_!.png</code>, avec pour seule consigne d'analyser le fichier et de trouver le flag.</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/intelligent-dois-tu-1.webp" alt="Image PNG fournie pour le challenge, un cœur lumineux rouge photographié dans la pénombre" width="900" height="600" loading="lazy">
+      </figure>
+
+      <h2>Reconnaissance</h2>
+      <p>Premier réflexe : <code>exiftool</code> sur le fichier.</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/intelligent-dois-tu-2.webp" alt="Sortie d'exiftool sur le PNG, sans champ de métadonnées exploitable" width="900" height="234" loading="lazy">
+      </figure>
+      <p><code>exiftool</code> ne révèle rien d'exploitable — uniquement les attributs techniques standards du PNG (dimensions, profondeur de bits, type de compression). Le type de fichier étant déjà confirmé par cet outil, l'étape habituelle de vérification avec <code>file</code> est sautée pour gagner du temps.</p>
+      <p>Direction <code>binwalk</code>, pour détecter d'éventuelles données embarquées ou un second fichier concaténé :</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/intelligent-dois-tu-3.webp" alt="Sortie de binwalk signalant des données zlib compressées et un en-tête JBOOT STAG suspect" width="900" height="88" loading="lazy">
+      </figure>
+      <p><code>binwalk</code> repère des données zlib compressées ainsi qu'un en-tête <code>JBOOT STAG</code> qui sent la fausse piste (taille d'image annoncée aberrante). Tentative d'extraction automatique :</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/intelligent-dois-tu-4.webp" alt="binwalk -e échoue à extraire les données zlib faute d'utilitaire adapté" width="900" height="351" loading="lazy">
+      </figure>
+      <p>L'extraction automatique échoue (« no utility was found or it's unimplemented »). Une tentative manuelle avec <code>dd</code> pour isoler le flux zlib à partir du décalage signalé ne donne rien d'exploitable non plus — un dossier <code>intelligent_dois_tu_!.png.extracted</code> est bien créé mais ne contient aucune donnée utilisable. Cette piste est abandonnée.</p>
+
+      <h2>Démarche</h2>
+      <p>Changement d'outil : <strong>Stegsolve</strong>, qui permet de naviguer canal par canal (rouge, vert, bleu) et plan de bits par plan de bits dans une image, à la recherche d'un motif caché en LSB (<em>least significant bit</em>).</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/intelligent-dois-tu-5.webp" alt="Interface vide de Stegsolve au lancement, avant chargement d'une image" width="900" height="904" loading="lazy">
+      </figure>
+      <p>Chargement du fichier via <code>File &gt; Open</code> :</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/intelligent-dois-tu-6.webp" alt="Image chargée dans Stegsolve, vue normale avant exploration des plans de bits" width="900" height="401" loading="lazy">
+      </figure>
+      <p>À partir de là, on défile dans les différents plans de bits à l'aide des boutons <code>&lt;</code> et <code>&gt;</code> jusqu'à ce qu'un motif reconnaissable se détache du bruit. Après quelques décalages de canal, un <strong>QR code</strong> net apparaît distinctement dans l'un des plans du canal vert (capture non reproduite ici afin de ne pas exposer le flag en clair avant la section Solution).</p>
+      <p>Le QR code étant difficile à scanner directement depuis l'écran de la machine d'analyse, je l'ai enregistré via <code>File &gt; Save As</code> sous le nom <code>solved.bmp</code> :</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/intelligent-dois-tu-8.webp" alt="Boîte de dialogue d'enregistrement Stegsolve, fichier solved.bmp dans le dossier de travail" width="900" height="426" loading="lazy">
+      </figure>
+      <p>Une fois le fichier <code>solved.bmp</code> récupéré, il suffit de le scanner avec une application de lecture de QR code pour obtenir le contenu en clair.</p>
+
+      <h2>Solution</h2>
+      <p>Le décodage du QR code extrait via Stegsolve donne directement le flag.</p>
+      <p class="flag-masked">Flag : IPNET{••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Quand les métadonnées et <code>binwalk</code> ne donnent rien, il ne faut pas en conclure que l'image est « propre » : une stéganographie en LSB ne se détecte souvent qu'en inspectant visuellement les plans de bits canal par canal. Stegsolve reste l'outil de référence pour ce type de recherche manuelle, et un QR code est une charge utile de choix car il tolère un bruit de fond résiduel sans devenir illisible.</p>
+
+      <h2>Outils utilisés</h2>
+      <p><code>exiftool</code>, <code>binwalk</code>, <code>dd</code>, Stegsolve, une application de lecture de QR code.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

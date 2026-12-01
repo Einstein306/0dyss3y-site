@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not3 CTF — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Web : XSS stocké via rendu EJS non échappé, vol de session admin par un cookie de secours lisible — NICCTF, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/not3-ctf.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/not3-ctf.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/not3-ctf.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/not3-ctf.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Not3 CTF — 0dyss3y">
+<meta property="og:description" content="Web : XSS stocké via EJS non échappé, vol de session admin par un cookie de secours lisible.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/not3-ctf.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="not3-ctf.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/not3-ctf.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Not3 CTF</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">WEB</span>
+          <span>NICCTF — « Need to Know Basis? » (300 pts)</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Not3 CTF</h1>
+        <p class="lede">Un XSS stocké classique dans une plateforme de notes privées devient une prise de compte admin complète — à cause d'un cookie de secours lisible en JavaScript, oublié là le temps d'un changement de session.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Challenge « Need to Know Basis? », noté 300 points. L'application est une plateforme de notes privées : on peut y créer des articles, enregistrer des brouillons, et générer des liens magiques pour les partager. L'objectif est de récupérer le flag réservé au compte admin. Premier réflexe : comprendre comment le contenu d'un brouillon est stocké, puis restitué à l'écran.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Le contenu d'un brouillon est injecté dans le template <code>editor.ejs</code> avec la syntaxe suivante :</p>
+      <pre><code>&lt;%- draftContent %&gt;</code></pre>
+      <p>Cette syntaxe EJS restitue du HTML brut, sans aucun échappement. L'éditeur côté client assainit bien la saisie avant l'enregistrement automatique — mais cette protection ne vit que dans le navigateur. L'endpoint backend <code>/api/autosave</code> accepte, lui, n'importe quelle entrée sans la valider. En appelant directement cet endpoint, il devient possible de stocker du HTML et du JavaScript arbitraires : un XSS stocké, acquis sans effort.</p>
+
+      <h2>Démarche</h2>
+      <h3>Pourquoi le XSS seul ne suffit pas</h3>
+      <p>Obtenir le XSS est la partie facile. Le récupérer jusqu'au flag admin l'est beaucoup moins, à cause d'un ensemble de contraintes de contrôle d'accès et de gestion de session :</p>
+      <ul>
+        <li>Le bot admin se connecte en tant qu'Admin avant de visiter toute URL signalée.</li>
+        <li>Un admin ne peut pas consulter les articles d'un utilisateur normal : accéder à <code>/edit/&lt;user_post&gt;</code> renvoie une 404.</li>
+        <li>Les liens magiques permettent de consulter un article, mais connectent automatiquement le visiteur en tant que propriétaire de cet article.</li>
+      </ul>
+      <p>Conséquence directe : signaler un article normal au bot échoue (404 côté admin), et signaler un lien magique déclenche bien le XSS — mais fait perdre les privilèges Admin au moment où le bot bascule sur l'identité du propriétaire. Il faut un défaut dans la gestion de session pour que l'exploitation devienne possible.</p>
+
+      <h3>L'erreur clé</h3>
+      <p>Deux détails changent tout :</p>
+      <ul>
+        <li>Les cookies ne sont pas <code>HttpOnly</code> : <code>document.cookie</code> est lisible depuis n'importe quel script injecté.</li>
+        <li>Lors du passage par un lien magique, la session Admin n'est pas détruite mais <strong>sauvegardée dans un cookie lisible nommé <code>sid_prev</code></strong>, juste avant que le bot ne bascule sur l'identité du propriétaire du post.</li>
+      </ul>
+      <p>La session Admin persiste donc quelque part, accessible en JavaScript — exactement ce qu'il faut pour un vol de session via XSS.</p>
+
+      <h3>Chaîne d'attaque</h3>
+      <ol>
+        <li>Injecter le XSS stocké dans un brouillon.</li>
+        <li>Générer un lien magique pour ce brouillon.</li>
+        <li>Signaler ce lien magique au bot admin.</li>
+        <li>Le bot visite le lien : sa session Admin est déplacée dans <code>sid_prev</code> avant de basculer sur l'identité du propriétaire.</li>
+        <li>Le XSS stocké exfiltre <code>sid_prev</code> vers un serveur contrôlé.</li>
+        <li>La session Admin volée est réutilisée pour accéder à <code>/flag</code>.</li>
+      </ol>
+      <p>L'ensemble de cette chaîne — création de compte, dépôt du payload, génération du lien, signalement au bot, récupération du cookie exfiltré, puis appel final à <code>/flag</code> — a été automatisé dans un script shell unique pour fiabiliser l'exploitation de bout en bout.</p>
+
+      <h2>Solution</h2>
+      <p>La session Admin exfiltrée via <code>sid_prev</code> permet d'accéder directement à <code>/flag</code>.</p>
+      <p class="flag-masked">Flag : NICCTF26{••••••••••••••••••••••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>La sanitisation côté client n'est jamais une protection — seule la validation côté serveur compte. Mais la leçon la plus intéressante ici concerne les détails de gestion de session : un cookie de secours créé « temporairement » pendant un changement d'identité (ici <code>sid_prev</code>) peut rester accessible plus longtemps que prévu, et devenir une voie d'exfiltration si les cookies ne sont pas <code>HttpOnly</code>. Dans ce genre de challenge, comprendre précisément le comportement du bot (ce qu'il visite, dans quel ordre, avec quelle identité) est aussi important que trouver le bug d'injection lui-même.</p>
+
+      <h2>Outils utilisés</h2>
+      <p>Navigateur (DevTools), script d'automatisation shell/curl pour la chaîne complète (création de compte → payload → lien magique → signalement → récupération du flag).</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

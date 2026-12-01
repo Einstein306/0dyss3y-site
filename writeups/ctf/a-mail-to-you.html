@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Mail to You — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Forensics : décodage d'un faux mail de spam encodé via Spammic Decode pour en extraire le flag caché — Ipnet CyberBattle, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/a-mail-to-you.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/a-mail-to-you.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/a-mail-to-you.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/a-mail-to-you.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A Mail to You — 0dyss3y">
+<meta property="og:description" content="Forensics : décodage d'un mail de spam obfusqué via Spammic Decode pour en extraire le flag.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/a-mail-to-you.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="a-mail-to-you.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/a-mail-to-you.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / A Mail to You</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">FORENSICS</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>A Mail to You</h1>
+        <p class="lede">Un fichier texte qui ressemble à un mail de spam américain des années 2000 cachait en réalité un flag, encodé par un générateur de « spam-speak » qu'il a suffi de faire tourner à l'envers.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Le challenge fournit un fichier texte au contenu intrigant. Aucune autre consigne qu'un nom de challenge qui, une fois le contenu lu, prend tout son sens : « A Mail to You ».</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Premier réflexe en forensic texte : lire le fichier brut.</p>
+      <pre><code>$ cat -A a_mail_to_you_.txt</code></pre>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/a-mail-to-you-1.webp" alt="Terminal affichant le début du fichier texte, un mail de spam typique en anglais" width="900" height="399" loading="lazy">
+      </figure>
+      <p>Le texte continue sur plusieurs écrans — ici la fin de son contenu :</p>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/a-mail-to-you-2.webp" alt="Fin du fichier texte dans le terminal, toujours au format d'un mail de spam en anglais" width="900" height="418" loading="lazy">
+      </figure>
+      <p>Le contenu ressemble à un mail suspect, avec une structure répétitive (formules commerciales américaines types, promesses de richesse rapide, mentions de lois fictives) et des caractères encodés en fin de ligne (<code>$</code> visibles avec <code>cat -A</code>, qui marquent les fins de ligne). À première vue, il ne s'agit pas d'un mail classique mais plutôt d'un contenu généré ou obfusqué par un outil automatique.</p>
+
+      <h2>Démarche</h2>
+      <p>La structure très caractéristique du texte (phrases interchangeables, tournures de « spam » classique à l'ancienne) m'a rappelé un procédé bien connu : les générateurs de texte « Mad Libs » utilisés pour encoder des messages en les noyant dans un flot de spam généré automatiquement — notion souvent appelée <em>spam mimic</em>.</p>
+      <p>Après avoir copié l'intégralité du texte du mail, je l'ai soumis à l'outil en ligne <strong>Spammic Decode</strong>, conçu pour analyser et décoder ce type de message. Il permet de révéler le contenu caché derrière ce texte généré en spam, en inversant l'algorithme qui l'a produit.</p>
+      <p>Une fois le texte soumis, le flag est apparu clairement dans la sortie décodée.</p>
+
+      <h2>Solution</h2>
+      <p>Le décodage via Spammic Decode livre directement le flag en clair dans sa sortie.</p>
+      <p class="flag-masked">Flag : IPNET{••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <ul>
+        <li><strong>Importance de l'analyse des mails suspects</strong> — un mail étrange n'est jamais à prendre à la légère, il peut contenir du code ou des données cachées.</li>
+        <li><strong>Découverte d'outils spécialisés</strong> — Spammic Decode est utile pour décoder des formats de spam générés ou des encodages inhabituels de ce type.</li>
+        <li><strong>Méthodologie CTF</strong> — toujours commencer par lire le fichier brut (<code>cat</code>), puis chercher à comprendre s'il est encodé ou obfusqué, avant d'utiliser un outil adapté pour révéler le contenu caché.</li>
+        <li><strong>Leçon clé</strong> — derrière un mail qui semble anodin ou bizarre, il peut y avoir un flag ou une information critique ; ce challenge m'a rappelé l'importance de la curiosité et de l'analyse méthodique en cybersécurité.</li>
+      </ul>
+
+      <h2>Outils utilisés</h2>
+      <p><code>cat</code>, Spammic Decode.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

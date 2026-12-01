@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not3 CTF — 0dyss3y</title>
+<meta name="description" content="CTF Web writeup: stored XSS via unescaped EJS rendering, admin session theft through a readable backup cookie — NICCTF, by 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/not3-ctf.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/not3-ctf.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/not3-ctf.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/not3-ctf.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Not3 CTF — 0dyss3y">
+<meta property="og:description" content="Web: stored XSS via unescaped EJS, admin session theft through a readable backup cookie.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/not3-ctf.html">
+<meta property="og:image" content="../../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../../index.html">Home</a>
+      <a href="../../projets.html">Projects</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Journey</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../../writeups/ctf/not3-ctf.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="not3-ctf.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Not3 CTF</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">WEB</span>
+          <span>NICCTF — "Need to Know Basis?" (300 pts)</span><span>·</span><span>Author: Shadowalker</span>
+        </div>
+        <h1>Not3 CTF</h1>
+        <p class="lede">A textbook stored XSS in a private-notes app turns into a full admin account takeover — thanks to a backup cookie left readable in JavaScript for the brief moment of a session switch.</p>
+      </header>
+
+      <h2>Context &amp; prompt</h2>
+      <p>Challenge "Need to Know Basis?", worth 300 points. The app is a private notes platform: you can write posts, save drafts, and generate magic links to share them. The goal is to grab the flag that's reserved for the admin account. First step: figure out how a draft's content gets stored, then rendered back on screen.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>A draft's content gets injected into the <code>editor.ejs</code> template with this syntax:</p>
+      <pre><code>&lt;%- draftContent %&gt;</code></pre>
+      <p>That EJS tag renders raw HTML with no escaping whatsoever. The client-side editor does sanitize input before autosaving, but that protection only lives in the browser — the backend endpoint, <code>/api/autosave</code>, happily accepts anything without validating it. Hit that endpoint directly and you can store arbitrary HTML and JavaScript: a stored XSS, essentially for free.</p>
+
+      <h2>Approach</h2>
+      <h3>Why the XSS alone isn't enough</h3>
+      <p>Getting the XSS is the easy part. Riding it all the way to the admin's flag is a different story, because of a stack of access-control and session rules:</p>
+      <ul>
+        <li>The admin bot always logs in as Admin before visiting any reported URL.</li>
+        <li>An admin can't view a regular user's posts — hitting <code>/edit/&lt;user_post&gt;</code> just returns a 404.</li>
+        <li>Magic links let you view a post, but they also silently log the visitor in as that post's owner.</li>
+      </ul>
+      <p>Which means: reporting an ordinary post to the bot fails outright (404 on the admin side), and reporting a magic link does trigger the XSS — but costs the bot its Admin privileges the moment it switches to the post owner's identity. Something in how sessions are handled has to be broken for this to go anywhere.</p>
+
+      <h3>The key mistake</h3>
+      <p>Two details change everything:</p>
+      <ul>
+        <li>Cookies aren't <code>HttpOnly</code>, so <code>document.cookie</code> is readable from any injected script.</li>
+        <li>When the bot follows a magic link, its Admin session isn't destroyed — it's stashed in a readable cookie called <code>sid_prev</code>, right before the bot switches over to the post owner's identity.</li>
+      </ul>
+      <p>So the Admin session is still sitting there somewhere, reachable from JavaScript — exactly the setup a session hijack via XSS needs.</p>
+
+      <h3>Attack chain</h3>
+      <ol>
+        <li>Inject the stored XSS into a draft.</li>
+        <li>Generate a magic link for that draft.</li>
+        <li>Report that magic link to the admin bot.</li>
+        <li>The bot visits the link: its Admin session gets copied into <code>sid_prev</code> right before it switches to the post owner's identity.</li>
+        <li>The stored XSS exfiltrates <code>sid_prev</code> to a server under my control.</li>
+        <li>The stolen Admin session gets replayed against <code>/flag</code>.</li>
+      </ol>
+      <p>The whole thing — creating an account, dropping the payload, generating the link, reporting it to the bot, grabbing the exfiltrated cookie, and finally calling <code>/flag</code> — got wrapped into a single shell script so the end-to-end exploit would run reliably every time.</p>
+
+      <h2>Solution</h2>
+      <p>The Admin session exfiltrated through <code>sid_prev</code> grants direct access to <code>/flag</code>.</p>
+      <p class="flag-masked">Flag: NICCTF26{••••••••••••••••••••••••••••••••}</p>
+
+      <h2>What I take away from it</h2>
+      <p>Client-side sanitization was never a real protection to begin with — only server-side validation counts. But the more interesting lesson here is about the session-handling details: a backup cookie created "temporarily" during an identity switch (<code>sid_prev</code> in this case) can end up reachable far longer than intended, and turns into a straight exfiltration path the moment cookies aren't <code>HttpOnly</code>. In a challenge like this, understanding exactly what the bot visits, in what order, and under which identity matters just as much as finding the injection bug itself.</p>
+
+      <h2>Tools used</h2>
+      <p>Browser DevTools, a shell/curl automation script for the full chain (account creation → payload → magic link → report → flag retrieval).</p>
+
+      <p class="signoff">This was Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Secondary navigation"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gnɔŋou — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Stéganographie : fichier .docx caché dans un JPEG via binwalk, flag camouflé par mise en forme invisible — Ipnet CyberBattle, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/gnonou.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/gnonou.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/gnonou.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/gnonou.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Gnɔŋou — 0dyss3y">
+<meta property="og:description" content="Stéganographie : fichier .docx caché dans un JPEG, flag camouflé par mise en forme invisible.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/gnonou.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="gnonou.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/gnonou.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Gnɔŋou</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">STÉGANOGRAPHIE</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Gnɔŋou</h1>
+        <p class="lede">Un fichier Word entier caché dans un JPEG par <code>binwalk</code>, mais sans flag visible à l'ouverture — le vrai message était présent depuis le début, simplement rendu invisible par un choix de police et de couleur.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Le challenge fournit une image, <code>Gnonou.jpg</code>, dont il faut extraire un message caché. Même méthodologie que pour tout challenge de stéganographie : procéder étape par étape, sans sauter de vérification.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Première étape : confirmer le type réel du fichier, indépendamment de son extension.</p>
+      <pre><code>$ file Gnonou.jpg</code></pre>
+      <p>La sortie confirme un fichier bien de type JPEG. L'analyse peut continuer.</p>
+      <p>Étape suivante : les métadonnées, avec ExifTool.</p>
+      <pre><code>$ exiftool Gnonou.jpg</code></pre>
+      <p>Aucune information anormale dans les métadonnées. Direction une autre méthode.</p>
+
+      <h2>Démarche</h2>
+      <p>Place à une analyse plus approfondie avec <code>binwalk</code>, utile pour identifier des fichiers embarqués, repérer des signatures de formats dissimulées dans l'image, et extraire automatiquement ce qui est détecté.</p>
+      <pre><code>$ binwalk Gnonou.jpg</code></pre>
+      <p>Résultat intéressant : un fichier <code>.docx</code> est détecté, caché à l'intérieur de l'image.</p>
+      <pre><code>$ binwalk -e Gnonou.jpg</code></pre>
+      <p>Cette commande extrait le contenu embarqué dans un dossier <code>Gnonou.jpg.extracted</code>. À l'intérieur se trouve effectivement le fichier Word détecté par <code>binwalk</code> : <code>woman_in_cyber.docx</code>.</p>
+      <p>En ouvrant ce document, on y trouve bien du texte — mais aucun flag visible. Le message caché ne se trouve donc pas directement dans le contenu lisible du document. Or un fichier <code>.docx</code> est en réalité une archive ZIP contenant plusieurs fichiers XML : le flag pourrait être dissimulé dans la structure interne du document, dans ses métadonnées, ou encodé d'une manière particulière.</p>
+      <p>En changeant simplement la couleur et la police du texte dans le document Word — pour vérifier si quelque chose se cache en texte « invisible » (typiquement blanc sur fond blanc, ou couleur très proche du fond) — le flag apparaît clairement.</p>
+
+      <h2>Solution</h2>
+      <p>Le flag était présent dans le document depuis le début, simplement rendu illisible par un choix de mise en forme (couleur de police identique ou très proche du fond).</p>
+      <p class="flag-masked">Flag : IPNET[••••••••••••••••••••••••••••]</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>La méthodologie reste la même qu'en stéganographie d'image : vérifier le type réel du fichier avec <code>file</code> (jamais se fier à l'extension), analyser les métadonnées avec <code>exiftool</code>, puis utiliser <code>binwalk</code> pour identifier et extraire des fichiers embarqués ou concaténés. La vraie leçon ici concerne le camouflage visuel : un message peut être présent en clair dans un document, mais rendu invisible par un simple choix de formatage (couleur, police), sans aucune dissimulation binaire. Un fichier peut aussi en contenir un autre d'un type totalement différent (un <code>.docx</code> dans un <code>.jpg</code>), et les formats « bureautiques » comme <code>.docx</code> sont avant tout des archives ZIP de XML qui méritent d'être inspectées comme telles.</p>
+
+      <h2>Outils utilisés</h2>
+      <p><code>file</code>, <code>exiftool</code>, <code>binwalk</code>, éditeur de texte (LibreOffice/Word) pour l'inspection du formatage.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

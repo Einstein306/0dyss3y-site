@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverse engineering challenge — 0dyss3y</title>
+<meta name="description" content="CTF Reverse writeup: disassembling a Windows executable, a DOS anti-debug trap and manipulating the system clock to trigger the flag — by 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/reverse-engineering.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/reverse-engineering.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/reverse-engineering.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/reverse-engineering.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Reverse engineering challenge — 0dyss3y">
+<meta property="og:description" content="Windows reverse: a time-based condition, an anti-debug trap and execution under DOSBox.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/reverse-engineering.html">
+<meta property="og:image" content="../../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../../index.html">Home</a>
+      <a href="../../projets.html">Projects</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Journey</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../../writeups/ctf/reverse-engineering.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="reverse-engineering.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Reverse engineering challenge</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">REVERSE</span>
+          <span>FCSC</span><span>·</span><span>Author: Shadowalker</span>
+        </div>
+        <h1>Reverse engineering challenge</h1>
+        <p class="lede">A Windows executable named <code>time.exe</code> only hands over its flag under one very precise condition: running in a DOS environment, with the system clock frozen at January 1st, 1980, at exactly midnight.</p>
+      </header>
+
+      <h2>Context &amp; prompt</h2>
+      <p>A Windows reverse challenge built around a single executable, <code>time.exe</code>. Launched with no argument on a 64-bit Windows 11, the program simply prints:</p>
+      <pre><code>You Are too late.</code></pre>
+      <p>No other hint: everything has to be discovered through disassembly.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Static disassembly with IDA Freeware, for lack of any other starting clue.</p>
+      <pre><code>.text:00400303 8D 44 24 18             lea     eax, [esp+2Ch+SystemTimeAsFileTime]
+.text:00400307 C7 44 24 18 FF FF FF FF mov     [esp+2Ch+SystemTimeAsFileTime.dwLowDateTime], 0FFFFFFFFh
+.text:0040030F 89 04 24                mov     [esp+2Ch+lpSystemTimeAsFileTime], eax
+.text:00400312 C7 44 24 1C FF FF FF FF mov     [esp+2Ch+SystemTimeAsFileTime.dwHighDateTime], 0FFFFFFFFh
+.text:0040031A FF 15 58 05 40 00       call    ds:GetSystemTimeAsFileTime</code></pre>
+      <p>A call to <code>GetSystemTimeAsFileTime</code>. Per Microsoft's documentation, the <code>FILETIME</code> structure is made of two <code>DWORD</code>s: <code>dwLowDateTime</code> and <code>dwHighDateTime</code>. The program therefore stores the low and high parts of the current system date/time in memory.</p>
+
+      <h2>Approach</h2>
+      <pre><code>.text:00400326 8B 54 24 1C             mov     edx, [esp+2Ch+SystemTimeAsFileTime.dwHighDateTime]
+.text:0040032A 0B 54 24 18             or      edx, [esp+2Ch+SystemTimeAsFileTime.dwLowDateTime]
+.text:0040032E 75 49                   jnz     short loc_400379</code></pre>
+      <p>The high and low parts of the time are combined with a logical OR, and the program jumps if the result is <strong>nonzero</strong> (<code>jnz</code>, i.e. if <code>ZF</code> ≠ 1). For a logical OR between two values to be zero, <strong>both</strong> have to be zero: in other words, the PC's date and time must be at zero — which, in <code>FILETIME</code> terms, corresponds to January 1st, 1980, at 00:00:00 (the earliest date supported under Windows 7 for manually setting the clock).</p>
+      <p>Practical problem: even setting the earliest possible date, a few seconds always pass between setting the clock and launching the program, so the time is never exactly zero at the moment of the test.</p>
+      <h3>Dead end: forcing the ZF flag in the debugger</h3>
+      <p>Attempt to manually force the <code>ZF</code> flag to 0 in a debugger to bypass the date check. Result: the program shows a new, blocking message:</p>
+      <pre><code>This program cannot be run in WIN mode.</code></pre>
+      <p>Searching for that exact message leads to a <a href="https://0xd13a.github.io/ctfs/pctf2017/reversing-hole/" target="_blank" rel="noopener">writeup of a 2017 CTF</a> facing the same trap: the binary detects the Windows environment and refuses to hand over the flag outside a genuine DOS environment. It had to be run under DOSBox.</p>
+      <p>Two conditions are therefore needed to get the flag: a real DOS environment, and a system date/time set very precisely to January 1st, 1980, 00:00:00.</p>
+      <h3>Controlled execution under DOSBox</h3>
+      <p>Download of <a href="https://www.dosbox.com/" target="_blank" rel="noopener">DOSBox</a>. Pausing time without pausing the box's execution doesn't seem possible in any simple way, and using the debugger gives nothing conclusive in this environment. The chosen solution is to use the configuration file to run a series of commands automatically at startup, setting the date/time right before launching the binary (hoping the execution is fast enough to still be at 00:00:00):</p>
+      <pre><code>[autoexec]
+mount c ../..
+c:
+date 01/01/1980
+time 00:00:00
+TIMMEE.EXE > a.txt</code></pre>
+      <p>The binary was renamed to <code>TIMMEE.EXE</code> because <code>TIME.EXE</code> conflicted with DOS's internal <code>time</code> command.</p>
+
+      <h2>Solution</h2>
+      <p>Opening the <code>a.txt</code> file generated by the redirection, the flag appears:</p>
+      <p class="flag-masked">Flag: FCSC{••••••••••••••••••••••••••••••••••••••••••}</p>
+
+      <h2>What I take away from it</h2>
+      <p>A small but very instructive challenge after only one week of experience in reverse engineering and assembly. It nicely shows how a seemingly trivial time-based condition (<code>GetSystemTimeAsFileTime</code> + a zero check) can combine with an environment detection to form a two-layer trap: it required understanding the assembly logic AND successfully reproducing very specific execution conditions (real DOS, frozen clock) rather than just blindly patching the <code>ZF</code> flag.</p>
+
+      <h2>Tools used</h2>
+      <p>IDA Freeware, DOSBox, targeted web search on an exact error message.</p>
+
+      <p class="signoff">This was Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Secondary navigation"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../../assets/js/main.js"></script>
+</body>
+</html>

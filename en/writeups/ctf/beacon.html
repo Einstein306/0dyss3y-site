@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beacon — fragmented network exfiltration — 0dyss3y</title>
+<meta name="description" content="CTF Forensics writeup: correlating fragments scattered across multiple HTTP channels (URI, events, headers, cookies, telemetry) and multi-layer Base32/Base64 decoding — by 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/beacon.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/beacon.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/beacon.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/beacon.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Beacon — fragmented network exfiltration — 0dyss3y">
+<meta property="og:description" content="Forensics: exfiltration fragments scattered across multiple HTTP channels, correlated then decoded through successive Base32/Base64 layers.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/beacon.html">
+<meta property="og:image" content="../../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../../index.html">Home</a>
+      <a href="../../projets.html">Projects</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Journey</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../../writeups/ctf/beacon.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="beacon.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Beacon</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="defensif">FORENSICS</span>
+          <span>Forensics challenge — CTF 2026</span><span>·</span><span>Author: Shadowalker</span>
+        </div>
+        <h1>Beacon — fragmented network exfiltration over multiple channels</h1>
+        <p class="lede">A fictional SOC captures suspicious network traffic: a PCAP capture hides a data exfiltration split into fragments, scattered across URL parameters, application events, HTTP headers, cookies, and telemetry — to be correlated and then decoded in cascade to reveal the flag.</p>
+      </header>
+
+      <h2>Context &amp; prompt</h2>
+      <p>A SOC captured suspicious network traffic and suspects a data exfiltration. The challenge provides a <code>challenge.zip</code> archive containing a <code>capture.pcap</code> capture. The goal: analyze this capture, recover the exfiltrated data, and retrieve the flag (format <code>Marie{...}</code>).</p>
+      <pre><code>unzip -o challenge.zip -d beacon_recovery
+cd beacon_recovery
+ls -lh capture.pcap</code></pre>
+
+      <h2>Reconnaissance</h2>
+      <p>First pass over the HTTP traffic, targeting an endpoint that immediately stands out, <code>/api/v2/beacon</code>:</p>
+      <pre><code>tshark -r capture.pcap \
+  -Y 'http.request.uri contains "/api/v2/beacon"' \
+  -T fields \
+  -e frame.number \
+  -e ip.src \
+  -e http.request.uri</code></pre>
+      <p>The revealed requests contain <code>cid</code>, <code>k</code>, <code>d</code>, and <code>ts</code> parameters, for example:</p>
+      <pre><code>/api/v2/beacon?cid=a91f3c&amp;k=00&amp;d=JNNFOWCJLFGEER2GIVMFGVSUJ&amp;ts=...</code></pre>
+      <p><code>cid</code> clearly identifies a session or batch of fragments, <code>k</code> an index, and <code>d</code> an encoded string. Several different <code>cid</code> identifiers appear in the capture; I focus on <code>a91f3c</code> for the rest, since its fragments also show up elsewhere in the traffic — a sign that an analysis limited to <code>/api/v2/beacon</code> won't be enough.</p>
+
+      <h2>Approach</h2>
+      <h3>Looking for concealment channels</h3>
+      <p>Before jumping into premature decoding, I sweep the whole capture with <code>strings</code> to see if other transport mechanisms exist besides the <code>d</code> parameter:</p>
+      <pre><code>strings -a capture.pcap |
+grep -E '(/api/v2/beacon|/api/v2/events|X-Trace:|_tm=|telemetry\[)'</code></pre>
+      <p>This search highlights several distinct channels used in parallel:</p>
+      <ul>
+        <li>query parameters on <code>/api/v2/beacon</code>;</li>
+        <li>data sent via POST to <code>/api/v2/events</code>;</li>
+        <li>the custom HTTP header <code>X-Trace</code>;</li>
+        <li>cookies containing <code>_tm</code>;</li>
+        <li><code>telemetry[...]</code> entries embedded elsewhere in requests.</li>
+      </ul>
+      <p>The fragments tied to <code>a91f3c</code> are indeed spread across these five locations: an analysis that stopped at <code>/api/v2/beacon</code> requests alone would have recovered only a fraction of the data. I then specifically inspect the events:</p>
+      <pre><code>tshark -r capture.pcap \
+  -Y 'http.request.uri contains "/api/v2/events"' \
+  -T fields \
+  -e frame.number \
+  -e ip.src \
+  -e urlencoded-form.key \
+  -e urlencoded-form.value</code></pre>
+      <p>then manually complete the extraction of <code>X-Trace</code> headers, <code>_tm</code> cookies, and <code>telemetry</code> entries to cover every identified channel.</p>
+
+      <h3>Fragment reassembly</h3>
+      <p>Each fragment carries a hexadecimal index, from <code>00</code> to <code>0e</code> (15 fragments). The trap here is to concatenate the fragments in their order of appearance in the capture — which produces an inconsistent result, since network order doesn't match the logical order of the data. Instead, you have to:</p>
+      <ol>
+        <li>extract the fragments tied to <code>a91f3c</code> from the five identified channels;</li>
+        <li>associate each value with its hexadecimal index;</li>
+        <li>sort the fragments by that index, not by their position in the capture;</li>
+        <li>concatenate the values in the right order;</li>
+        <li>decode the resulting string in successive passes.</li>
+      </ol>
+      <p>Taken individually, these strings look like random noise. Once reassembled in the right order, their structure becomes exploitable.</p>
+
+      <h3>Multi-layer decoding</h3>
+      <p>The reconstructed string first decodes as <strong>Base32</strong> — but the result is itself still Base32-encoded, hence a necessary second pass. The resulting data is then put through <strong>four successive Base64 decodings</strong>:</p>
+      <pre><code>Fragments sorted by index
+        |
+        v
+Concatenation
+        |
+        v
+Base32 -&gt; Base32
+        |
+        v
+Base64 -&gt; Base64 -&gt; Base64 -&gt; Base64
+        |
+        v
+Flag in the clear</code></pre>
+
+      <h3>Automation script</h3>
+      <p>To make the extraction reliable (regex across the five channels, sorting by index, detection of missing or ambiguous fragments), I write <code>solve_beacon.py</code>:</p>
+      <pre><code>import re
+import base64
+import urllib.parse
+from collections import defaultdict
+
+raw = open("capture.pcap", "rb").read()
+fragments = defaultdict(set)
+
+patterns = [
+    rb"cid=a91f3c&amp;k=([0-9a-fA-F]{2})&amp;d=([^&amp;\s]+)",
+    rb"cid=a91f3c&amp;n=([0-9a-fA-F]{2})&amp;blob=([^&amp;\s]+)",
+    rb"X-Trace:\s*a91f3c\.([0-9a-fA-F]{2})\.([A-Za-z0-9+/=_-]+)",
+    rb"_tm=a91f3c:([0-9a-fA-F]{2}):([A-Za-z0-9+/=_-]+)",
+    rb"telemetry\[a91f3c\|([0-9a-fA-F]{2})\|([^|\]]+)\|[0-9a-fA-F]{8}\]",
+]
+
+for pattern in patterns:
+    for match in re.finditer(pattern, raw):
+        index = int(match.group(1), 16)
+        value = urllib.parse.unquote(
+            match.group(2).decode("ascii")
+        ).rstrip()
+        fragments[index].add(value)
+
+expected = set(range(15))
+
+if set(fragments) != expected:
+    print("Missing fragments:",
+          sorted(expected - set(fragments)))
+    raise SystemExit(1)
+
+if any(len(values) != 1 for values in fragments.values()):
+    print("Ambiguous fragments: check the extracted values.")
+    raise SystemExit(1)
+
+encoded = "".join(
+    next(iter(fragments[i]))
+    for i in range(15)
+)
+
+data = base64.b32decode(encoded)
+data = base64.b32decode(data)
+
+for _ in range(4):
+    data = base64.b64decode(
+        data + b"=" * (-len(data) % 4)
+    )
+
+match = re.search(rb"Marie\{[^}]+\}", data)
+
+if match:
+    print("[+] Flag:", match.group().decode())
+else:
+    print("[-] Flag not found after decoding.")</code></pre>
+      <p>The script deliberately embeds two safeguards: a check that all 15 indexes (<code>0x00</code> to <code>0x0e</code>) are present, and a check that no index received several different values — two easy mistakes to make if the regex extraction picks up a false positive on one of the five channels.</p>
+
+      <h2>Exfiltration chain</h2>
+      <div class="kill-chain">
+        <div class="kill-chain-step"><p class="phase">Collection</p><p class="technique">Periodic HTTP requests to /api/v2/beacon</p><p class="mitre">T1071.001</p></div>
+        <div class="kill-chain-step"><p class="phase">Fragmentation</p><p class="technique">Split across 5 channels (URI, events, header, cookie, telemetry)</p><p class="mitre">T1030</p></div>
+        <div class="kill-chain-step"><p class="phase">Obfuscation</p><p class="technique">Double Base32 + quadruple Base64</p><p class="mitre">T1132.001</p></div>
+        <div class="kill-chain-step"><p class="phase">Correlation</p><p class="technique">Session identifier + hexadecimal index</p><p class="mitre">T1001</p></div>
+        <div class="kill-chain-step"><p class="phase">Exfiltration</p><p class="technique">Reassembly and decoding of the data in the clear</p><p class="mitre">T1041</p></div>
+      </div>
+
+      <h2>Solution</h2>
+      <p>Running the script against the provided PCAP extracts the 15 fragments, sorts them by index, concatenates them, then applies the six successive decodings (Base32 ×2, Base64 ×4) to reveal the flag in the clear.</p>
+      <pre><code>python3 solve_beacon.py</code></pre>
+      <p class="flag-masked">Flag: Marie{••••••••••••••••••••••••••••••••}</p>
+
+      <h2>What I take away from it</h2>
+      <p>This challenge illustrates a concealment technique where fragments of a single piece of data are spread across several distinct HTTP fields and mechanisms — URI, request body, headers, cookies, telemetry. The real difficulty isn't recognizing an encoding once the data is in hand, but correlating the right clues (session identifier, fragment index) to put them back in order before even thinking about decoding. In a real investigation, this kind of behavior — multiplication of channels, high-entropy parameters, regular volume — justifies a deeper analysis of outbound flows rather than filtering on a single endpoint.</p>
+
+      <h2>Tools used</h2>
+      <p><code>tshark</code>, <code>strings</code>, regular expressions, Python 3 (<code>base64</code>, <code>re</code>, <code>urllib.parse</code>).</p>
+
+      <p class="signoff">This was Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Secondary navigation"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../../assets/js/main.js"></script>
+</body>
+</html>

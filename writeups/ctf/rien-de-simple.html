@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rien de simple — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Stéganographie : métadonnées JPEG suspectes, vérification stegseek et extraction steghide d'un flag caché dans une image — Rien de simple, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/rien-de-simple.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/rien-de-simple.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/rien-de-simple.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/rien-de-simple.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Rien de simple — 0dyss3y">
+<meta property="og:description" content="Stéganographie JPEG : métadonnées, stegseek et steghide pour extraire un flag caché.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/rien-de-simple.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="rien-de-simple.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/rien-de-simple.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Rien de simple</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">STÉGANOGRAPHIE</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Rien de simple</h1>
+        <p class="lede">Une image JPEG en apparence anodine, mais dont un commentaire de métadonnées laissé par mégarde fait office de passe-partout pour en extraire les données cachées.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Une image a été fournie avec pour objectif de découvrir le flag qui y serait caché. Le challenge consistait à déterminer si l'image contenait des données dissimulées, en mettant en pratique des outils de stéganographie comme <strong>stegseek</strong> et <strong>steghide</strong>, et à comprendre comment une attaque par dictionnaire ou par force brute peut permettre de retrouver une passphrase.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Première étape classique : identifier le type réel du fichier.</p>
+      <pre><code>$ file simple_stegano_practice.jpg
+simple_stegano_practice.jpg: JPEG image data, JFIF standard 1.01, resolution (DPI),
+density 72x72, segment length 16, comment: "1pn3T_12_435", baseline,
+precision 8, 4016x6016, components 3</code></pre>
+      <p>Le fichier est bien un <strong>JPEG</strong>, format très utilisé pour cacher des données avec <strong>steghide</strong>. En observant la sortie de <code>file</code>, un commentaire suspect apparaît directement dans les métadonnées : <code>1pn3T_12_435</code>. Ce commentaire ressemble fortement à une passphrase potentielle, laissée (volontairement ou non) en clair.</p>
+
+      <h2>Démarche</h2>
+      <h3>Vérification avec stegseek</h3>
+      <pre><code>$ stegseek --seed simple_stegano_practice.jpg
+StegSeek 0.6 - https://github.com/RickdeJager/StegSeek
+
+[i] Found (possible) seed: "cd762746"
+        Plain size: 66.0 Byte(s) (compressed)
+        Encryption Algorithm: rijndael-128
+        Encryption Mode:      cbc</code></pre>
+      <p>Cette vérification confirme qu'il y a bien une information cachée dans le fichier JPEG. Le seed trouvé est une piste supplémentaire qui permet de valider ou de dériver la passphrase.</p>
+      <h3>Piste de secours envisagée : attaque par dictionnaire</h3>
+      <p>Si aucune piste de passphrase n'avait été disponible, l'étape suivante aurait consisté à lancer une attaque par dictionnaire avec une wordlist classique :</p>
+      <pre><code>stegseek --crack simple_stegano_pratice.jpg --wordlist /usr/share/wordlists/rockyou.txt</code></pre>
+      <p>Dans ce cas précis, le commentaire trouvé dans les métadonnées a rendu cette étape de brute force inutile.</p>
+      <h3>Extraction avec steghide</h3>
+      <pre><code>$ steghide extract -sf simple_stegano_practice.jpg
+Enter passphrase:
+the file "flag.txt" does already exist. overwrite ? (y/n) y
+wrote extracted data to "flag.txt".</code></pre>
+      <p>En testant directement le commentaire des métadonnées comme passphrase avec <code>steghide</code>, l'extraction réussit : les données cachées sont écrites dans un fichier <code>flag.txt</code>.</p>
+
+      <h2>Solution</h2>
+      <p>Le flag a bien été récupéré après extraction du fichier <code>flag.txt</code> par <code>steghide</code>. <em>TODO : la valeur exacte du flag n'a pas été consignée dans les notes texte de ce challenge (elle n'apparaissait que dans une capture d'écran finale, non reproduite ici) — à reporter ici une fois retrouvée dans les archives du challenge.</em></p>
+
+      <h2>Ce que j'en retiens</h2>
+      <ul>
+        <li><code>stegseek</code> est un outil puissant pour détecter la présence de données cachées et lancer des attaques par dictionnaire.</li>
+        <li><code>steghide</code> est l'outil utilisé pour réellement extraire les données, à condition de connaître la bonne passphrase.</li>
+        <li>Les fichiers JPEG sont très souvent utilisés pour ce type de challenge de stéganographie.</li>
+        <li>Les métadonnées (en particulier les commentaires) peuvent donner des indices précieux — jusqu'à livrer la passphrase elle-même.</li>
+        <li>Une attaque par force brute avec un dictionnaire comme <code>rockyou.txt</code> reste une méthode classique à garder sous la main quand aucun indice de passphrase n'est disponible.</li>
+      </ul>
+
+      <h2>Outils utilisés</h2>
+      <p><code>file</code>, <code>stegseek</code>, <code>steghide</code>.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

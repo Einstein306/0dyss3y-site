@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CATCHE.ME — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Forensics : un exécutable Windows injouable à la souris révèle son flag caché dans ses métadonnées — challenge Hackprole, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/catche-me.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/catche-me.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/catche-me.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/catche-me.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CATCHE.ME — 0dyss3y">
+<meta property="og:description" content="Forensics : un .exe injouable qui cache son flag dans ses métadonnées, challenge Hackprole.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/catche-me.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="catche-me.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/catche-me.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / CATCHE.ME</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">FORENSICS</span>
+          <span>Hackprole</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>CATCHE.ME</h1>
+        <p class="lede">Un petit jeu Windows où l'image à cliquer s'enfuit dès qu'on approche la souris — impossible à gagner honnêtement. La seule façon de l'attraper était de ne jamais lancer le jeu, et de fouiller directement le binaire.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Le challenge fournit un exécutable Windows, <code>CATCHME.exe</code>. Lancé sous Linux via <code>wine</code>, il affiche un petit jeu où il faut cliquer sur l'image d'un personnage nommé Leo. Problème : dès que le curseur s'approche, l'image se déplace, rendant tout clic impossible par le jeu normal des règles.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Face à un exécutable dont l'interaction normale est délibérément impossible, le réflexe est de chercher la solution dans le binaire lui-même plutôt que dans son interface. Première passe avec <code>strings</code>, en filtrant sur le préfixe de flag attendu :</p>
+      <pre><code>$ strings CATCHME.exe | grep FCSC</code></pre>
+      <figure>
+        <img src="../../assets/img/writeups-ctf/catche-me-1.webp" alt="Sortie de strings sur CATCHME.exe montrant les imports de DLL Windows (Kernel32, User32)" width="900" height="342" loading="lazy">
+      </figure>
+      <p>Cette première passe sur les chaînes lisibles du binaire confirme surtout sa structure : un exécutable PE classique avec ses imports standards (<code>KERNEL32.dll</code>, <code>USER32.dll</code>, fonctions de gestion de fenêtre et de messages). Rien d'exploitable à ce stade dans les chaînes brutes du <code>.text</code>/<code>.rdata</code>.</p>
+
+      <h2>Démarche</h2>
+      <p>En poursuivant la lecture plus bas dans la sortie de <code>strings</code>, une chaîne au format attendu finit par apparaître — mais elle ne se trouve pas dans le code ni dans les ressources visuelles du jeu : elle est nichée dans les <strong>métadonnées</strong> du fichier exécutable lui-même, mêlée aux imports de fonctions Windows. Autrement dit, le flag n'a jamais eu besoin d'être « gagné » en jouant : il était stocké en dur dans le binaire depuis le départ, et seule une lecture attentive et complète de <code>strings</code> permettait de tomber dessus.</p>
+
+      <h2>Solution</h2>
+      <p>Le flag se trouve directement dans les métadonnées de l'exécutable, visible via <code>strings</code> une fois la lecture poussée au-delà des imports de DLL.</p>
+      <p class="flag-masked">Flag : FCSC{••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Ce challenge m'a appris que les flags peuvent se dissimuler dans les métadonnées d'un fichier — donc à moi d'ouvrir les yeux et de ne pas me laisser distraire par une mécanique de jeu volontairement cassée. Quand l'interface normale d'un programme est rendue inutilisable à dessein, c'est souvent le signe qu'il faut chercher ailleurs que dans l'exécution elle-même.</p>
+
+      <h2>Outils utilisés</h2>
+      <p><code>wine</code>, <code>strings</code>.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

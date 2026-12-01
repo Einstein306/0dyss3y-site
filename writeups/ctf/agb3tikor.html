@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agb3tikor — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Stéganographie : exploration des plans de bits LSB d'un BMP avec StegSolve après des métadonnées vides — Ipnet CyberBattle, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/agb3tikor.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/agb3tikor.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/agb3tikor.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/agb3tikor.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agb3tikor — 0dyss3y">
+<meta property="og:description" content="Stéganographie : exploration des plans de bits LSB d'une image BMP avec StegSolve.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/agb3tikor.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="agb3tikor.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/agb3tikor.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Agb3tikor</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">STÉGANOGRAPHIE</span>
+          <span>Ipnet CyberBattle</span><span>·</span><span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Agb3tikor</h1>
+        <p class="lede">Une image BMP sans métadonnées suspectes et sans fichier embarqué détectable — le message caché n'était ni dans les en-têtes ni dans un fichier annexé, mais directement tissé dans les bits de couleur, visible seulement plan par plan.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>Le challenge fournit une image nommée <code>Agb3etikor.bmp</code>. C'est un challenge de stéganographie classique : un message est caché dans l'image, et l'objectif est de le retrouver en procédant de façon méthodique, étape par étape.</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Première vérification, toujours : confirmer le type réel du fichier plutôt que de se fier à son extension.</p>
+      <pre><code>$ file Agb3etikor.bmp</code></pre>
+      <p>La sortie confirme qu'il s'agit bien d'une image BMP (<em>image data</em>). L'analyse peut continuer sur cette base.</p>
+      <p>Étape suivante : les métadonnées, avec ExifTool :</p>
+      <pre><code>$ exiftool Agb3etikor.png</code></pre>
+      <p>Résultat : aucune information suspecte ou inhabituelle, aucun commentaire, aucun champ caché. Le flag n'est donc pas dans les métadonnées.</p>
+
+      <h2>Démarche</h2>
+      <p>Les métadonnées ne donnant rien, il faut explorer d'autres pistes. Les outils classiques <code>strings</code> et <code>binwalk</code> ne révèlent rien de particulier non plus dans ce cas précis — aucun fichier embarqué détectable, aucune chaîne exploitable.</p>
+      <p>Après réflexion et échanges avec d'autres participants, le choix se porte sur <strong>StegSolve</strong>, un outil graphique dédié à la stéganographie d'image. Il permet notamment de visualiser les différentes couches de l'image (RGB, ARGB), d'explorer les <em>Least Significant Bits</em> (LSB), et d'appliquer des filtres pour révéler du texte ou des motifs invisibles à l'œil nu.</p>
+      <p>En chargeant l'image dans StegSolve puis en parcourant successivement les différents plans de bits (inclus dans l'analyse de l'outil via son mode stéréogramme), un texte caché apparaît clairement dans l'un des canaux.</p>
+
+      <h2>Solution</h2>
+      <p>Le flag se révèle directement dans l'une des couches LSB de l'image, visible une fois le bon plan de bits sélectionné dans StegSolve.</p>
+      <p class="flag-masked">Flag : IPNET{••••••••••••••••••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>La méthodologie en stéganographie suit toujours le même ordre : vérifier le type réel du fichier avec <code>file</code>, explorer les métadonnées avec <code>exiftool</code>, puis tester des outils plus spécialisés (<code>binwalk</code>, StegSolve, <code>zsteg</code>…) quand les premières étapes ne donnent rien. Les données peuvent être cachées directement dans les bits de couleur d'une image, sans passer par les métadonnées ni par un fichier annexé — ce qui impose d'élargir systématiquement l'analyse plutôt que de s'arrêter à une première piste infructueuse. L'entraide et la diversité des outils testés ont été décisives pour ne pas abandonner après les premiers échecs.</p>
+
+      <h2>Outils utilisés</h2>
+      <p><code>file</code>, <code>exiftool</code>, <code>binwalk</code>, <code>strings</code>, StegSolve.</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poney — 0dyss3y</title>
+<meta name="description" content="Writeup CTF Pwn : buffer overflow sur gets() sans borne, repérage de la taille de tampon dans Cutter, et redirection vers une fonction shell via son adresse symbolique, par 0dyss3y (Shadowalker).">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/poney-pwn.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/poney-pwn.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/ctf/poney-pwn.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/ctf/poney-pwn.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Poney — 0dyss3y">
+<meta property="og:description" content="Pwn : buffer overflow sur gets() sans borne, redirection vers une fonction shell.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/writeups/ctf/poney-pwn.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../../index.html">Accueil</a>
+      <a href="../../projets.html">Projets</a>
+      <a href="../../writeups.html" aria-current="page">Writeups</a>
+      <a href="../../parcours.html">Parcours</a>
+      <a href="../../certifications.html">Certifications</a>
+      <a href="../../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="poney-pwn.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../../en/writeups/ctf/poney-pwn.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../../writeups.html#ctf">Writeups</a> / CTF / Poney</nav>
+      <header>
+        <div class="card-meta">
+          <span class="tag" data-type="offensif">PWN</span>
+          <span>Auteur : Shadowalker</span>
+        </div>
+        <h1>Poney</h1>
+        <p class="lede">Un petit binaire ELF nommé « poney », une saisie non assainie qui plante dès qu'on la bouscule un peu, et une fonction shell qui n'attend qu'une adresse pour être atteinte — tout ce qu'il faut pour un premier vrai buffer overflow en conditions de challenge.</p>
+      </header>
+
+      <h2>Contexte &amp; énoncé</h2>
+      <p>L'énoncé demande de lire le fichier <code>flag.txt</code> présent sur le système. Deux fichiers sont fournis : <code>poney</code>, l'exécutable pour les tests locaux, et un <code>docker-compose.yml</code> permettant d'instancier l'environnement du challenge (dans la majorité des compétitions CTF, les challenges avec Docker sont hébergés par le groupe organisateur).</p>
+
+      <h2>Reconnaissance</h2>
+      <p>Le fichier n'a pas d'extension : première étape, toujours identifier le type réel du binaire fourni.</p>
+      <pre><code>$ file poney
+poney: ELF 64-bit LSB executable, x86-64, dynamically linked, not stripped</code></pre>
+      <ul>
+        <li><strong>ELF 64-bit LSB executable</strong> : format binaire Unix, exécutable sur toutes les plateformes Linux/Unix-like (LSB = Linux Standard Base).</li>
+        <li><strong>x86-64</strong> : l'architecture est importante à connaître, car l'adressage mémoire diffère selon l'architecture.</li>
+        <li><strong>dynamically linked</strong> : la liaison avec les bibliothèques se fait au moment de l'exécution.</li>
+        <li><strong>not stripped</strong> : le binaire contient encore des informations de débogage (symboles) — ce qui va grandement faciliter l'analyse.</li>
+      </ul>
+
+      <h2>Démarche</h2>
+      <h3>Exécution du programme, pour poser le scénario nominal</h3>
+      <p>Sans passer encore par le débogage dynamique, exécuter le programme permet de visualiser le scénario nominal, les scénarios d'exception, et les affichages d'erreur. Après lancement, un texte de démarrage s'affiche, suivi de trois chevrons (<code>&gt;&gt;&gt;</code>). Une saisie simple comme <code>toto</code> fait disparaître le prompt sans crash visible.</p>
+      <p>Dans une saisie simple, les fonctions de saisie ne sont pas toujours assainies et peuvent provoquer des problèmes avec des entrées longues. Lors de la saisie utilisateur, le code source doit « normalement » gérer un <strong>buffer</strong> : un espace mémoire temporaire où est stockée l'entrée. Deux fonctions clés à distinguer :</p>
+      <ul>
+        <li><code>char * fgets( char * string, int maxLength, FILE * stream );</code> — le deuxième paramètre <code>maxLength</code> borne la taille du buffer.</li>
+        <li><code>char * gets( char * string );</code> — cette fonction, à l'inverse, ne possède <strong>aucun</strong> paramètre de taille maximale.</li>
+      </ul>
+      <p>Exploitons la faille de saisie, s'il y en a une :</p>
+      <pre><code>$ ./poney
+&gt;&gt;&gt; AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+Erreur de segmentation (core dumped)</code></pre>
+      <p>En une commande, le programme crashe. <code>Erreur de segmentation (core dumped)</code> confirme que la fonction ne gère absolument pas la taille maximale du tampon mémoire : le programme est sorti du tampon et l'adresse de retour suivante ne correspond plus à rien de valide. C'est le <strong>buffer overflow</strong> classique : la saisie échappe la zone d'adressage réservée à son bon fonctionnement.</p>
+
+      <h3>Désassemblage avec Cutter</h3>
+      <p>Le binaire étant <code>not stripped</code>, les noms de fonctions et appels de bibliothèque restent visibles dans le désassembleur <a href="https://cutter.re/" target="_blank" rel="noopener">Cutter</a>. Dans la vue « Désassembleur (main) », la fonction d'affichage mène rapidement à un appel <code>_plt_got()</code> qui s'avère être <code>gets()</code>. En l'ouvrant, un commentaire précise la section <code>.plt.got</code> de taille <strong>40</strong> — c'est la taille réelle du buffer visé, l'information qu'il manquait pour calibrer l'offset exact du payload.</p>
+      <p>Il reste à atteindre une fonction qui ouvre un shell — annoncée par le programme au démarrage. En explorant la liste des fonctions à gauche, une fonction <code>shell</code> apparaît : elle permet d'obtenir un accès shell, mais nécessite une adresse mémoire pour être appelée (redirection de l'exécution vers cette adresse).</p>
+      <p>Pour récupérer cette adresse, la commande <code>nm</code> (liste des symboles d'un fichier objet) donne l'adresse exacte de la fonction <code>shell</code> dans le binaire.</p>
+      <pre><code>$ nm poney | grep shell</code></pre>
+
+      <h3>Bypass — construction du payload</h3>
+      <p>Le payload final combine le bourrage calculé (40 octets, offset trouvé dans Cutter) suivi de l'adresse de la fonction <code>shell</code> récupérée via <code>nm</code>, encodée en <strong>little-endian</strong> — c'est-à-dire « à l'envers » par bloc de 8 bits par rapport à sa lecture naturelle.</p>
+      <pre><code>payload = b"A" * 40 + p64(shell_addr)   # p64() encode l'adresse en 8 octets little-endian</code></pre>
+
+      <h2>Solution</h2>
+      <p>L'envoi du payload contre le binaire redirige l'exécution vers la fonction <code>shell</code>, qui donne accès à un shell permettant de lire <code>flag.txt</code>.</p>
+      <p class="flag-masked">Flag : FCSC{••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••}</p>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Un binaire <code>not stripped</code> change complètement la difficulté d'un challenge Pwn : les noms de fonctions et les commentaires de taille de section dans le désassembleur suffisent souvent à retrouver l'offset exact sans avoir à le deviner par tâtonnement. L'ordre des octets (little-endian sur x86-64) reste une source d'erreur fréquente lors de la construction d'un payload contenant une adresse mémoire.</p>
+
+      <h2>Outils utilisés</h2>
+      <p><code>file</code>, <a href="https://cutter.re/" target="_blank" rel="noopener">Cutter</a>, <code>nm</code>, Docker (environnement du challenge).</p>
+
+      <p class="signoff">C'était Shadowalker…</p>
+    </div>
+    <footer class="site-footer"><div class="container"><nav class="footer-nav" aria-label="Navigation secondaire"><a href="../../articles.html">Articles</a></nav>
+      <p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

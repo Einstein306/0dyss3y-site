@@ -13,6 +13,14 @@ Liste consolidée de tout ce qui reste à compléter après la refonte. Rien de 
 - **Confirmer la classification de RedEye** comme faisant partie du Pro Lab Airways (choix fait dans cette refonte sur la base d'un indice dans le writeup source — à valider définitivement).
 - **Clarifier le statut de l'intégration FortiGate** dans le projet Wazuh : le mémoire complet décrit une intégration déjà testée (logs + blocage DoS), mais le site la présente comme une perspective future, à ta demande.
 
+## Writeups CTF
+
+- **`writeups/ctf/agb3tikor.html`** : le préfixe de flag masqué (`IPNET{`) a été déduit par cohérence avec tes autres challenges Ipnet, la source Notion ne donnait le flag que dans une image non fournie au texte — à confirmer, corriger si le vrai préfixe diffère.
+- **`writeups/ctf/rien-de-simple.html`** : aucune valeur de flag n'était présente dans le texte source (uniquement dans une capture d'écran exclue de la publication) — la page ne mentionne donc pas de flag précis. Donne-moi la valeur si tu veux la publier en version masquée.
+- **Pages exclues de la publication à ta demande** : « PICO CTF MEDIUM », « PICO CTF DIFFICILE » et « categorie generale » (pages de ta base Notion « Documentation technique ») n'ont pas été récupérées ni publiées — dis-moi si tu veux qu'elles soient finalement intégrées.
+- **Dates précises** manquantes pour la plupart des writeups du catalogue CTF (seules quelques-unes avaient une date explicite dans Notion) — la frise « Ma progression » reste donc volontairement large (par trimestre), sans date exacte inventée par writeup.
+- **Images exclues de la publication** parce qu'elles révélaient un flag en clair (capture terminal, QR code scannable, spectrogramme avec le flag dessiné, etc.) : certaines pages de `writeups/ctf/` n'ont donc aucune image alors que la source Notion en contenait — volontaire, pas un oubli.
+
 ## Images
 
 - `assets/img/og-image.png` (1200×630) — image Open Graph/Twitter, référencée dans le `<head>` de toutes les pages mais pas encore créée.
