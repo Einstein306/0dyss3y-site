@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://joelkouvahe50.github.io/0dyss3y-site/sitemap.xml
+Sitemap: https://einstein306.github.io/0dyss3y-site/sitemap.xml
