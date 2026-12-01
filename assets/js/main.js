@@ -110,6 +110,87 @@
     typeLine();
   }
 
+  /* ---------- Révélation au scroll (kill-chain, cartes) + compteurs ---------- */
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    var revealTargets = Array.prototype.slice.call(document.querySelectorAll(".kill-chain-step, .reveal"));
+    if (revealTargets.length) {
+      var revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry, i) {
+          if (entry.isIntersecting) {
+            setTimeout(function () { entry.target.classList.add("is-visible"); }, i * 60);
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      revealTargets.forEach(function (el) { revealObserver.observe(el); });
+    }
+
+    var statNums = Array.prototype.slice.call(document.querySelectorAll(".stat-num"));
+    if (statNums.length) {
+      var statObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var el = entry.target;
+          var target = parseInt(el.textContent, 10);
+          if (isNaN(target)) return;
+          var start = null;
+          var duration = 700;
+          function step(ts) {
+            if (!start) start = ts;
+            var progress = Math.min((ts - start) / duration, 1);
+            el.textContent = Math.round(progress * target);
+            if (progress < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+          statObserver.unobserve(el);
+        });
+      }, { threshold: 0.4 });
+      statNums.forEach(function (el) { statObserver.observe(el); });
+    }
+  } else {
+    document.querySelectorAll(".kill-chain-step, .reveal").forEach(function (el) { el.classList.add("is-visible"); });
+  }
+
+  /* ---------- Visionneuse de certificats (dialog natif) ---------- */
+  var lightbox = document.querySelector("[data-lightbox]");
+  if (lightbox) {
+    var lightboxImg = lightbox.querySelector("img");
+    document.querySelectorAll("[data-lightbox-trigger]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        lightboxImg.src = btn.getAttribute("data-lightbox-trigger");
+        lightboxImg.alt = btn.getAttribute("data-lightbox-alt") || "";
+        lightbox.showModal();
+      });
+    });
+    var closeBtn = lightbox.querySelector(".lightbox-close");
+    if (closeBtn) closeBtn.addEventListener("click", function () { lightbox.close(); });
+    lightbox.addEventListener("click", function (e) {
+      if (e.target === lightbox) lightbox.close();
+    });
+  }
+
+  /* ---------- Copier l'ID d'un certificat ---------- */
+  document.querySelectorAll(".copy-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-copy") || "";
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = lang === "en" ? "Copied" : "Copié";
+        btn.setAttribute("data-copied", "true");
+        setTimeout(function () { btn.textContent = original; btn.removeAttribute("data-copied"); }, 1500);
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, done);
+        } else {
+          done();
+        }
+      } catch (e) {
+        done();
+      }
+    });
+  });
+
   /* ---------- Barre de progression de lecture ---------- */
   var progress = document.querySelector(".reading-progress");
   if (progress) {

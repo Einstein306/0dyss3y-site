@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit de sécurité externe non intrusif — 0dyss3y</title>
+<meta name="description" content="Fiche de synthèse d'un audit de sécurité externe passif et non intrusif mené par Joël Ekoué Kouvahe (0dyss3y) — rapport confidentiel, non publié.">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/projets/audit-securite-externe.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/projets/audit-securite-externe.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/projets/audit-securite-externe.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/projets/audit-securite-externe.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Audit de sécurité externe non intrusif — 0dyss3y">
+<meta property="og:description" content="Fiche de synthèse d'un audit externe passif — rapport confidentiel, non publié.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/projets/audit-securite-externe.html">
+<meta property="og:image" content="../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../index.html">Accueil</a>
+      <a href="../projets.html" aria-current="page">Projets</a>
+      <a href="../writeups.html">Writeups</a>
+      <a href="../parcours.html">Parcours</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="audit-securite-externe.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../en/projets/audit-securite-externe.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../projets.html">Projets</a> / Audit externe</nav>
+      <header>
+        <div class="card-meta">
+          <span>Octobre 2026</span><span class="tag" data-type="offensif">AUDIT</span>
+          <span>Mission personnelle</span>
+        </div>
+        <h1>Audit de sécurité externe non intrusif</h1>
+        <p class="lede">Fiche de synthèse uniquement — le rapport complet est classé « Confidentiel — diffusion restreinte » et n'est pas publié. Aucun constat détaillé, aucune version de logiciel, aucune preuve, aucune commande ni URL de la cible n'apparaît ici.</p>
+      </header>
+
+      <dl class="proj-summary callout" data-tone="offensif">
+        <h4>En bref</h4>
+        <p><strong>Cible :</strong> site web d'un établissement d'enseignement supérieur (Lomé). <span class="todo">TODO : confirmation avant de nommer l'établissement</span><br>
+        <strong>Type :</strong> audit externe, passif et non intrusif.<br>
+        <strong>Livrable :</strong> rapport de 19 pages (synthèse exécutive, périmètre et méthodologie, constats par sévérité, points positifs, plan de remédiation, limites, annexes).<br>
+        <strong>Résultat :</strong> 13 constats au total, classés par sévérité — voir ci-dessous.</p>
+      </dl>
+
+      <h2>Résultat (vue d'ensemble, sans détail)</h2>
+      <div class="severity-bar" role="img" aria-label="13 constats : 1 critique potentiel, 1 élevé conditionnel, 2 moyens, 4 faibles, 5 informationnels">
+        <span style="width:8%; background:var(--sev-critical);"></span>
+        <span style="width:8%; background:var(--sev-high);"></span>
+        <span style="width:15%; background:var(--sev-medium);"></span>
+        <span style="width:31%; background:var(--sev-low);"></span>
+        <span style="width:38%; background:var(--sev-info);"></span>
+      </div>
+      <div class="severity-legend">
+        <span><span class="dot" style="background:var(--sev-critical);"></span>1 critique potentiel</span>
+        <span><span class="dot" style="background:var(--sev-high);"></span>1 élevé conditionnel</span>
+        <span><span class="dot" style="background:var(--sev-medium);"></span>2 moyens</span>
+        <span><span class="dot" style="background:var(--sev-low);"></span>4 faibles</span>
+        <span><span class="dot" style="background:var(--sev-info);"></span>5 informationnels</span>
+      </div>
+
+      <h2>Familles de contrôles couvertes</h2>
+      <p>Sans détail des constats individuels : dépendances et versions exposées, en-têtes de sécurité HTTP, configuration DNS, fuites d'informations techniques, fichiers de gouvernance (<code>security.txt</code>, <code>robots.txt</code>).</p>
+
+      <h2>Ma méthode d'audit</h2>
+      <div class="callout" data-tone="defensif">
+        <ul>
+          <li><strong>Cadrage et autorisation</strong> — périmètre et règles d'engagement validés avant toute collecte.</li>
+          <li><strong>Collecte passive</strong> — aucune action intrusive sur la cible, uniquement de l'observation et de l'analyse de sources publiques.</li>
+          <li><strong>Qualification de la sévérité</strong> — chaque constat évalué selon son impact potentiel et sa probabilité d'exploitation.</li>
+          <li><strong>Recommandations priorisées</strong> — plan de remédiation classé par urgence, pas une simple liste de problèmes.</li>
+          <li><strong>Limites assumées</strong> — un audit passif ne remplace pas un test d'intrusion actif ; le rapport le précise explicitement.</li>
+        </ul>
+      </div>
+
+      <p class="callout" data-tone="offensif" style="font-family:var(--font-mono); font-size:var(--fs-14);">Rapport confidentiel, non publié.</p>
+    </div>
+    <footer class="site-footer"><div class="container"><p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

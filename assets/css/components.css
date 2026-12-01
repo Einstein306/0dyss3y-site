@@ -182,3 +182,63 @@ table.brief th { font-family: var(--font-mono); font-size: 0.8rem; color: var(--
 .skills-grid ul { margin: 0; padding-left: 1.1rem; color: var(--text-secondary); }
 
 footer.site-footer { border-top: 1px solid var(--border); margin-top: 3rem; padding: 2rem 0; color: var(--text-muted); font-size: var(--fs-14); }
+
+/* --- Cartes de certification --- */
+.cert-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+.cert-card-preview { display: block; border: 0; background: var(--surface-raised); cursor: zoom-in; padding: 0; }
+.cert-card-preview img { width: 100%; height: auto; display: block; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.2s ease; }
+.cert-card-preview:hover img { transform: scale(1.03); }
+.cert-card-body { padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+.cert-card-meta { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
+.cert-id-row { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); background: var(--surface-raised); border: 1px solid var(--border); border-radius: 6px; padding: 0.35rem 0.5rem; }
+.cert-id-row code { user-select: all; overflow-wrap: anywhere; }
+.copy-btn { margin-left: auto; flex-shrink: 0; background: none; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem; padding: 0.15rem 0.4rem; cursor: pointer; }
+.copy-btn:hover { color: var(--text); border-color: var(--text-secondary); }
+.copy-btn[data-copied="true"] { color: var(--green); border-color: var(--green); }
+.cert-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; padding-top: 0.5rem; }
+.cert-actions .btn { font-size: 0.75rem; padding: 0.45rem 0.75rem; }
+
+/* Visionneuse (dialog natif) */
+dialog.lightbox { border: none; border-radius: var(--radius); padding: 0; background: var(--surface); max-width: min(92vw, 900px); max-height: 90vh; }
+dialog.lightbox::backdrop { background: rgba(0,0,0,0.75); }
+dialog.lightbox img { display: block; width: 100%; height: auto; max-height: 80vh; object-fit: contain; }
+dialog.lightbox .lightbox-close { position: absolute; top: 0.5rem; right: 0.5rem; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-raised); color: var(--text); cursor: pointer; }
+
+/* --- Barre de sévérité (audit) --- */
+.severity-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; margin: 1rem 0; border: 1px solid var(--border); }
+.severity-bar span { display: block; height: 100%; }
+.severity-legend { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: var(--fs-14); color: var(--text-secondary); margin-bottom: 1.5rem; }
+.severity-legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.35rem; vertical-align: -1px; }
+
+/* --- Micro-animations "cyber" (désactivées si prefers-reduced-motion) --- */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-grid::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(var(--blue-rgb), 0.55), transparent);
+    animation: scanline 7s linear infinite;
+  }
+  @keyframes scanline {
+    0% { top: -5%; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  .card, .cert-card { transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.2s ease; }
+  .card[data-type="offensif"]:hover { box-shadow: 0 0 0 1px rgba(var(--red-rgb), 0.3), 0 8px 24px rgba(var(--red-rgb), 0.12); }
+  .card[data-type="defensif"]:hover { box-shadow: 0 0 0 1px rgba(var(--blue-rgb), 0.3), 0 8px 24px rgba(var(--blue-rgb), 0.12); }
+
+  .badge[data-status="a-venir"] { animation: pulse-amber 2.4s ease-in-out infinite; }
+  @keyframes pulse-amber {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 185, 65, 0.0); }
+    50% { box-shadow: 0 0 0 4px rgba(245, 185, 65, 0.12); }
+  }
+
+  .kill-chain-step, .reveal { opacity: 0; transform: translateY(10px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .kill-chain-step.is-visible, .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+  .terminal .cursor { animation: blink 1s steps(1) infinite; }
+}
+

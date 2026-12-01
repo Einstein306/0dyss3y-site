@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Takeoff — case study — 0dyss3y</title>
+<meta name="description" content="Takeoff case study (Hack The Box): a web-to-root attack chain on a containerized application, MITRE ATT&CK mapping, lessons and defensive recommendations.">
+<link rel="canonical" href="https://einstein306.github.io/0dyss3y-site/en/writeups/takeoff.html">
+<link rel="alternate" hreflang="fr" href="https://einstein306.github.io/0dyss3y-site/writeups/takeoff.html">
+<link rel="alternate" hreflang="en" href="https://einstein306.github.io/0dyss3y-site/en/writeups/takeoff.html">
+<link rel="alternate" hreflang="x-default" href="https://einstein306.github.io/0dyss3y-site/writeups/takeoff.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Takeoff — case study — 0dyss3y">
+<meta property="og:description" content="Web-to-root attack chain on a containerized application, MITRE ATT&CK, lessons and defensive recommendations.">
+<meta property="og:url" content="https://einstein306.github.io/0dyss3y-site/en/writeups/takeoff.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/Einstein306" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="../projets.html">Projects</a>
+      <a href="../writeups.html" aria-current="page">Writeups</a>
+      <a href="../parcours.html">Journey</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../writeups/takeoff.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="takeoff.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../writeups.html">Writeups</a> / Takeoff</nav>
+      <header>
+        <div class="card-meta">
+          <span>Hack The Box</span><span>·</span><span>Difficulty: <span class="todo">TODO</span></span><span>·</span><span>11/01/2026</span><span>·</span><span>Author: 0dyss3y</span>
+        </div>
+        <h1>Takeoff</h1>
+        <p class="lede">A case study, not a guide: the attack chain summarized at the tactical level, with no command, credential, IP address or flag. Environment: a containerized Linux web application.</p>
+      </header>
+
+      <div class="callout" data-tone="offensif">
+        <h4>Executive summary</h4>
+        <p>Full resolution of an HTB machine simulating a flight-booking web application, from reconnaissance to maximum privileges on the host system. The exercise combines exploitation of a server-side application flaw, bypassing a cryptographic integrity mechanism, then pivoting through an internal automation platform into a container escape — a typical "web to root" chain in modern containerized application environments.</p>
+      </div>
+
+      <h2>Attack chain</h2>
+      <div class="kill-chain">
+        <div class="kill-chain-step"><p class="phase">Reconnaissance</p><p class="technique">Enumeration of exposed web and SSH services</p><p class="mitre">T1595</p></div>
+        <div class="kill-chain-step"><p class="phase">Application access</p><p class="technique">Using a legitimate business flow to obtain an authenticated context</p><p class="mitre">To verify (attack.mitre.org)</p></div>
+        <div class="kill-chain-step"><p class="phase">Template injection (SSTI)</p><p class="technique">Arbitrary file read, environment secret extraction</p><p class="mitre">T1190 / T1552.001</p></div>
+        <div class="kill-chain-step"><p class="phase">Integrity bypass</p><p class="technique">Forging a signed object to inject a server-side command</p><p class="mitre">To verify (attack.mitre.org)</p></div>
+        <div class="kill-chain-step"><p class="phase">Command execution</p><p class="technique">RCE under a restricted-privilege service account</p><p class="mitre">T1059.004</p></div>
+        <div class="kill-chain-step"><p class="phase">Internal pivot</p><p class="technique">Automation API via a leaked key, discovery of a shared mount</p><p class="mitre">T1613</p></div>
+        <div class="kill-chain-step"><p class="phase">Local escalation</p><p class="technique">Container escape via shared mount, setuid binary abuse</p><p class="mitre">T1611 / T1548.001</p></div>
+      </div>
+
+      <h2>Skills demonstrated</h2>
+      <ul>
+        <li>Network reconnaissance and exposed-service mapping</li>
+        <li>Identifying and exploiting a server-side template injection (SSTI)</li>
+        <li>Analyzing serialized data formats and cryptographic signing mechanisms (HMAC)</li>
+        <li>Exploiting an internal automation-platform API</li>
+        <li>Analyzing containerized environments — mount points, container/host boundaries</li>
+        <li>Linux privilege escalation via setuid bit abuse</li>
+      </ul>
+
+      <h2>Pitfalls encountered</h2>
+      <ul>
+        <li>Mishandling owner/permission attributes while dropping an authentication element caused an initial failure, resolved after aligning the expected system identifiers.</li>
+        <li>A direct executable transfer into a running environment hit a "file busy" error, worked around with an alternative in-system copy method.</li>
+        <li>The need to strictly preserve the structure and length of a binary serialized format when modifying it, or risk invalidating the signature.</li>
+      </ul>
+
+      <h2>Defensive recommendations</h2>
+      <div class="callout" data-tone="defensif">
+        <ul>
+          <li>Never expose a template engine that allows dynamic evaluation of arbitrary functions server-side; strictly scope template execution to data, never system functions.</li>
+          <li>Don't store application secrets in environment variables reachable via file-read primitives; use a dedicated, access-scoped secrets vault.</li>
+          <li>Strictly isolate application containers: avoid shared mounts exposing sensitive host directories, and apply least privilege to automation processes.</li>
+          <li>Monitor setuid binaries in production and disable host mounts with the <code>nosuid</code> option where possible.</li>
+        </ul>
+      </div>
+
+      <h2>What I take away from it</h2>
+      <p>A modern "web to root" chain rarely crosses a single technical layer: here, the application (SSTI), the cryptography (signed integrity) and the infrastructure (containers) each contributed one link. Auditing a single layer is never enough.</p>
+
+      <p class="lede" style="margin-top:2rem; font-size: var(--fs-14);">Full report available on request for recruiters, in compliance with platform rules.</p>
+    </div>
+    <footer class="site-footer"><div class="container"><p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>
