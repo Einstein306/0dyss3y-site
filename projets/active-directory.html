@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Déploiement Active Directory — 0dyss3y</title>
+<meta name="description" content="Déploiement complet d'une infrastructure Active Directory pour un client fictif, de l'étude des protocoles à l'offre commerciale, avec un regard d'attaquant sur l'infrastructure livrée.">
+<link rel="canonical" href="https://joelkouvahe50.github.io/0dyss3y-site/projets/active-directory.html">
+<link rel="alternate" hreflang="fr" href="https://joelkouvahe50.github.io/0dyss3y-site/projets/active-directory.html">
+<link rel="alternate" hreflang="en" href="https://joelkouvahe50.github.io/0dyss3y-site/en/projets/active-directory.html">
+<link rel="alternate" hreflang="x-default" href="https://joelkouvahe50.github.io/0dyss3y-site/projets/active-directory.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Déploiement Active Directory — 0dyss3y">
+<meta property="og:description" content="Domaine Windows Server pour un client fictif, de l'étude des protocoles à l'offre commerciale — avec regard d'attaquant.">
+<meta property="og:url" content="https://joelkouvahe50.github.io/0dyss3y-site/projets/active-directory.html">
+<meta property="og:image" content="../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/joelkouvahe50" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../index.html">Accueil</a>
+      <a href="../projets.html" aria-current="page">Projets</a>
+      <a href="../writeups.html">Writeups</a>
+      <a href="../parcours.html">Parcours</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="active-directory.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../en/projets/active-directory.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../projets.html">Projets</a> / Active Directory</nav>
+      <header>
+        <div class="card-meta">
+          <span>25 mai 2022</span><span class="tag" data-type="infra">AD</span>
+          <span>Projet d'équipe — IPNET Institute · superviseur M. Jonas Yankika</span>
+        </div>
+        <h1>Déploiement Active Directory : authentification centralisée pour un réseau d'entreprise</h1>
+        <p class="lede">Projet de première année à l'IPNET Institute : déployer une infrastructure Microsoft Active Directory complète en laboratoire virtualisé, la documenter de bout en bout, rédiger l'offre commerciale, et présenter une démo fonctionnelle à l'ingénieur superviseur.</p>
+      </header>
+
+      <dl class="proj-summary callout" data-tone="offensif">
+        <h4>En bref</h4>
+        <p><strong>Problème :</strong> donner à un client fictif (LPRC) une authentification centralisée, une gestion de parc et un accès distant sécurisé.<br>
+        <strong>Solution :</strong> domaine Active Directory complet sur Windows Server 2016, avec DNS, DHCP, GPO, WSUS et VPN L2TP/IPSec.<br>
+        <strong>Stack :</strong> Windows Server 2016, AD DS, Cisco (switch, points d'accès, pare-feu), RADIUS/NPS.<br>
+        <strong>Résultat :</strong> 10/10 tests d'acceptation validés, offre commerciale chiffrée à 39 108 394 FCFA TTC.</p>
+      </dl>
+
+      <h2>Contexte</h2>
+      <p><strong>Équipe :</strong> KOUVAHE Joel (chef de groupe), NABEDE Pilaza, FOLLIGAH Lébéné. <strong>Client fictif :</strong> LPRC, contracté via IPNET. Active Directory donne à l'organisation un point unique pour gérer utilisateurs, postes et ressources, sur un socle d'authentification Kerberos (ticket TGT délivré par le contrôleur de domaine), complété par LDAP (annuaire), DNS (résolution de noms) et RADIUS (WiFi/VPN).</p>
+
+      <h2>Architecture</h2>
+      <svg viewBox="0 0 640 180" role="img" aria-label="Schéma : contrôleur de domaine Windows Server 2016 avec AD DS, DNS, DHCP, WSUS et NPS, relié au switch Cisco, aux points d'accès WiFi 802.1x et au pare-feu Firepower pour le VPN L2TP/IPSec.">
+        <style>.lbl{font:12px var(--font-mono, monospace);fill:var(--text,#E6EDF3);} .bx{fill:var(--surface-raised,#161D27);stroke:var(--border,#222B38);} .ln{stroke:var(--border,#222B38);stroke-width:2;fill:none;}</style>
+        <rect class="bx" x="240" y="16" width="160" height="40" rx="6"/><text class="lbl" x="320" y="40" text-anchor="middle">DC : AD DS·DNS·DHCP·WSUS·NPS</text>
+        <path class="ln" d="M320 56 V86"/>
+        <rect class="bx" x="240" y="86" width="160" height="36" rx="6"/><text class="lbl" x="320" y="108" text-anchor="middle">Switch Cisco Catalyst</text>
+        <path class="ln" d="M320 122 V146"/>
+        <path class="ln" d="M130 146 H510"/>
+        <path class="ln" d="M130 122 V146 M320 122 V146 M510 122 V146"/>
+        <rect class="bx" x="70" y="146" width="120" height="30" rx="6"/><text class="lbl" x="130" y="165" text-anchor="middle">Postes Windows 10</text>
+        <rect class="bx" x="260" y="146" width="120" height="30" rx="6"/><text class="lbl" x="320" y="165" text-anchor="middle">AP WiFi 802.1x</text>
+        <rect class="bx" x="450" y="146" width="120" height="30" rx="6"/><text class="lbl" x="510" y="165" text-anchor="middle">Firepower → VPN</text>
+      </svg>
+      <p>Un contrôleur de domaine Windows Server 2016 centralise AD DS, DNS, DHCP, WSUS et l'accès distant — rôles volontairement regroupés pour rendre visibles les dépendances. Commutateur Cisco Catalyst pour le LAN, points d'accès 802.1x authentifiés via RADIUS, pare-feu Cisco Firepower en périphérie, accès distant par VPN L2TP/IPSec.</p>
+
+      <h2>Mise en œuvre</h2>
+      <p>Lab sous VMware Workstation Pro (réseau <code>VMnet2</code> en NAT) : promotion du contrôleur de domaine et création de la forêt/domaine racine, rôle DHCP avec une étendue dédiée, création d'une unité d'organisation avec utilisateurs et groupe de sécurité, jonction du poste client au domaine.</p>
+      <p><strong>Quatre GPO déployées :</strong> fond d'écran imposé via un partage réseau, blocage de l'invite de commandes pour le personnel non technique, blocage du stockage USB (prévention de fuite de données), et déploiement logiciel automatique (Firefox ESR) via un partage applicatif. <strong>WSUS</strong> centralise les mises à jour avec des fenêtres de maintenance différenciées postes/serveurs. <strong>VPN L2TP/IPSec</strong> avec NPS autorisant uniquement le groupe Comptabilité — testé avec succès pour un compte autorisé, refusé pour un compte du domaine non autorisé.</p>
+
+      <h2>Devis (extrait)</h2>
+      <table class="brief">
+        <tr><th>Référence</th><th>Description</th><th>Qté</th></tr>
+        <tr><td>Cisco Catalyst C9200L-24P-4G-E</td><td>Switch PoE+ 24 ports</td><td>1</td></tr>
+        <tr><td>HPE ProLiant ML30 Gen10</td><td>Serveur, E-2234, 16 Go RAM</td><td>1</td></tr>
+        <tr><td>Windows Server 2016 Datacenter</td><td>24 cœurs</td><td>1</td></tr>
+        <tr><td>Cisco Firepower 1010</td><td>Pare-feu NGFW</td><td>1</td></tr>
+        <tr><td>Cisco C9115AX-EWC</td><td>Points d'accès WiFi</td><td>9</td></tr>
+        <tr><td>PC tout-en-un (i7, Win10)</td><td>Postes clients</td><td>10</td></tr>
+      </table>
+      <p><strong>Total (facture pro-forma) : 39 108 394 FCFA TTC</strong> (TVA 18 % incluse). Conditions : 75 % à la commande, 25 % à la livraison. Délai : 6 semaines.</p>
+
+      <h2>Validation des tests</h2>
+      <p>Déploiement validé contre 10 tests d'acceptation signés par le superviseur : création de compte avec expiration, authentification WiFi RADIUS/802.1x, authentification LDAP, gestion centralisée WSUS, blocage USB, blocage de ressources réseau, accès VPN IPSec, déploiement logiciel centralisé, fond d'écran poussé via GPO — <strong>10/10 réussis.</strong> Les tests RADIUS/802.1x ont été les plus délicats : secret partagé AP/NPS et méthode EAP correcte ont demandé plusieurs itérations.</p>
+
+      <h2 id="regard-attaquant">Regard d'attaquant aujourd'hui</h2>
+      <div class="callout" data-tone="offensif">
+        <h4>Ce que j'auditerais sur cette infrastructure</h4>
+        <p>Avec le recul et l'expérience acquise depuis sur les writeups <a class="inline-link" href="../writeups/redeye.html">RedEye</a> et <a class="inline-link" href="../writeups/handler.html">Handler</a>, les points que je passerais en revue en priorité sur une infrastructure de ce type :</p>
+        <ul>
+          <li><strong>Comptes de service</strong> — mots de passe forts et rotation, pour limiter l'exposition au Kerberoasting.</li>
+          <li><strong>Délégations Kerberos</strong> — vérifier qu'aucune délégation sans contrainte n'est activée inutilement.</li>
+          <li><strong>Droits sur les GPO</strong> — s'assurer que seuls les comptes d'administration peuvent modifier les objets de stratégie de groupe.</li>
+          <li><strong>ADCS (si déployé)</strong> — auditer les modèles de certificat pour écarter toute élévation de privilèges par abus de modèle mal configuré.</li>
+        </ul>
+        <p>Un durcissement réaliste commencerait par une cartographie des chemins d'attaque (type BloodHound) plutôt que par une liste de correctifs isolés.</p>
+      </div>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>Observer l'échange de tickets Kerberos dans Wireshark en déboguant un échec de jointure de domaine apprend plus que n'importe quelle lecture théorique. Ce qui m'a le plus marqué : à quel point tout dépend du DNS — le DNS n'est pas une infrastructure de support pour AD, il <em>est</em> AD. Le volet commercial m'a aussi surpris : une architecture techniquement parfaite sans offre réaliste ne se déploie jamais.</p>
+    </div>
+    <div class="container">
+      <div class="next-article" style="margin-top:2rem;">
+        <p class="label mono" style="color:var(--text-muted); font-size:.8rem;">projet suivant</p>
+        <a class="inline-link" href="homelab.html">Homelab &amp; réalisations techniques →</a>
+      </div>
+    </div>
+    <footer class="site-footer"><div class="container"><p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

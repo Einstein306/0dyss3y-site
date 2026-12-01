@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wazuh SIEM — Master's thesis — 0dyss3y</title>
+<meta name="description" content="Study and implementation of a security incident and alert management system with Wazuh — Joël Ekoué Kouvahe's Cybersecurity Master's thesis.">
+<link rel="canonical" href="https://joelkouvahe50.github.io/0dyss3y-site/en/projets/wazuh-siem.html">
+<link rel="alternate" hreflang="fr" href="https://joelkouvahe50.github.io/0dyss3y-site/projets/wazuh-siem.html">
+<link rel="alternate" hreflang="en" href="https://joelkouvahe50.github.io/0dyss3y-site/en/projets/wazuh-siem.html">
+<link rel="alternate" hreflang="x-default" href="https://joelkouvahe50.github.io/0dyss3y-site/projets/wazuh-siem.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Wazuh SIEM — Master's thesis — 0dyss3y">
+<meta property="og:description" content="Deploying an open-source SIEM for SMEs: architecture, testing and results.">
+<meta property="og:url" content="https://joelkouvahe50.github.io/0dyss3y-site/en/projets/wazuh-siem.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/joelkouvahe50" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="../projets.html" aria-current="page">Projects</a>
+      <a href="../writeups.html">Writeups</a>
+      <a href="../parcours.html">Journey</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../projets/wazuh-siem.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="wazuh-siem.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../projets.html">Projects</a> / Wazuh SIEM</nav>
+
+      <header>
+        <div class="card-meta">
+          <span class="badge" data-status="a-venir">upcoming</span>
+          <span class="tag" data-type="defensif">SIEM</span>
+          <span>Cybersecurity Master's thesis</span>
+          <span>IPNET Institute of Technology · thesis advisor Mr. MESSI Elphege</span>
+        </div>
+        <h1>Study and implementation of a security incident and alert management system with Wazuh</h1>
+        <p class="lede">A Master's thesis assessing whether an open-source SIEM can credibly and affordably meet the cybersecurity needs of SMEs — from the theory of incident management to real attack testing on a Wazuh platform deployed in a lab environment.</p>
+      </header>
+
+      <dl class="proj-summary callout" data-tone="defensif">
+        <h4>At a glance</h4>
+        <p><strong>Problem:</strong> SMEs, often poorly protected, rarely have the budget for a commercial SIEM (Splunk, QRadar).<br>
+        <strong>Solution:</strong> deploy and evaluate Wazuh as a credible open-source SIEM alternative, tested against real attacks.<br>
+        <strong>Stack:</strong> VMware Workstation, EVE-NG, Ubuntu Server 22.04 LTS, Wazuh Server/Indexer/Dashboard, VirusTotal, Telegram.<br>
+        <strong>Result:</strong> real-time detection and automatic blocking of an SSH brute-force attack and a SQL injection; estimated SME operating cost ≈ 3,058,440 FCFA/year.</p>
+      </dl>
+
+      <h2>Context and research question</h2>
+      <p>Can SIEMs effectively address the cybersecurity challenges faced by businesses, particularly poorly protected SMEs, and how do they actually work? That's the question this thesis sets out to answer, aiming to propose a credible, accessible open-source SIEM alternative for SMEs.</p>
+      <p>The methodology follows six steps: security fundamentals → incident management (CSIRT/CERT cycle: detection, reporting, qualification, handling, closure, per NIST recommendations) → comparative study of SIEMs (Splunk and QRadar versus Wazuh and ELK, on cost, customization and support) → implementation in a virtual environment → attack-simulation testing → evaluation.</p>
+
+      <h2>Architecture</h2>
+      <svg viewBox="0 0 640 220" role="img" aria-label="Diagram: three switches (users, servers, core) connected to an ISP router; Wazuh server connected to the servers switch; agents on user endpoints.">
+        <style>.lbl{font:12px var(--font-mono, monospace);fill:var(--text,#E6EDF3);} .bx{fill:var(--surface-raised,#161D27);stroke:var(--border,#222B38);} .ln{stroke:var(--border,#222B38);stroke-width:2;fill:none;}</style>
+        <rect class="bx" x="270" y="10" width="100" height="36" rx="6"/><text class="lbl" x="320" y="32" text-anchor="middle">ISP router</text>
+        <path class="ln" d="M320 46 V70"/>
+        <rect class="bx" x="270" y="70" width="100" height="36" rx="6"/><text class="lbl" x="320" y="92" text-anchor="middle">Core switch</text>
+        <path class="ln" d="M320 106 V130"/>
+        <path class="ln" d="M160 150 H480"/>
+        <path class="ln" d="M160 130 V150 M320 130 V150 M480 130 V150"/>
+        <rect class="bx" x="110" y="150" width="100" height="36" rx="6"/><text class="lbl" x="160" y="172" text-anchor="middle">Users switch</text>
+        <rect class="bx" x="270" y="150" width="100" height="36" rx="6"/><text class="lbl" x="320" y="172" text-anchor="middle">Servers switch</text>
+        <rect class="bx" x="430" y="150" width="100" height="36" rx="6"/><text class="lbl" x="480" y="172" text-anchor="middle">Endpoint agents</text>
+        <path class="ln" d="M320 186 V206"/>
+      </svg>
+      <p>Lab built on VMware Workstation and EVE-NG: three switches (users, servers, core) connected to an ISP router. The Wazuh server (Server + Indexer + Dashboard) runs on Ubuntu Server 22.04 LTS, installed via the official <code>wazuh-install.sh</code> script, with agents deployed on endpoints.</p>
+
+      <h2>Implementation</h2>
+      <p>Features set up: VirusTotal integration (automatic malware detection and removal), real-time alerts via Telegram and email, File Integrity Monitoring, vulnerability (CVE) management, and mapping of events to MITRE ATT&amp;CK.</p>
+
+      <h2>Testing &amp; results</h2>
+      <table class="brief">
+        <tr><th>Test</th><th>Result</th></tr>
+        <tr><td>SSH brute force</td><td>Real-time detection, Telegram/email alert, automatic IP block (firewall-drop active response)</td></tr>
+        <tr><td>SQL injection</td><td>Instant detailed alert, automated blocking</td></tr>
+      </table>
+      <p>Estimated deployment and operating cost for an SME: <strong>≈ 3,058,440 FCFA/year.</strong></p>
+
+      <h2>What works / honest limitations</h2>
+      <ul>
+        <li><strong>Automated detection and response</strong> validated on two distinct attack scenarios (network and application).</li>
+        <li><strong>Cost under control</strong> compared with commercial solutions (Splunk, QRadar), consistent with an SME budget.</li>
+        <li><strong>Limitation:</strong> testing was carried out in a virtualized environment, not yet in production.</li>
+        <li><strong>Limitation:</strong> ingesting perimeter firewall (FortiGate) logs and AI/ML correlation remain at the perspective stage, not yet implemented.</li>
+      </ul>
+
+      <h2>Perspectives</h2>
+      <p>Ingesting FortiGate firewall logs (DoS detection), integrating Suricata, AI/ML-assisted correlation, and more advanced incident-response automation.</p>
+
+      <h2>What I take away from it</h2>
+      <p>A well-configured open-source SIEM can cover most of an SME's detection needs at a fraction of the cost of a commercial solution — provided you accept the integration and tuning work that turnkey solutions usually hide.</p>
+    </div>
+    <div class="container">
+      <div class="next-article" style="margin-top:2rem;">
+        <p class="label mono" style="color:var(--text-muted); font-size:.8rem;">next project</p>
+        <a class="inline-link" href="apast-ids.html">APAST: intrusion detection and attack source tracing →</a>
+      </div>
+    </div>
+    <footer class="site-footer"><div class="container"><p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

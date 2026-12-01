@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedEye — case study — 0dyss3y</title>
+<meta name="description" content="RedEye case study (Hack The Box, Airways Pro Lab): web + Active Directory attack chain, MITRE ATT&CK mapping, lessons and defensive recommendations.">
+<link rel="canonical" href="https://joelkouvahe50.github.io/0dyss3y-site/en/writeups/redeye.html">
+<link rel="alternate" hreflang="fr" href="https://joelkouvahe50.github.io/0dyss3y-site/writeups/redeye.html">
+<link rel="alternate" hreflang="en" href="https://joelkouvahe50.github.io/0dyss3y-site/en/writeups/redeye.html">
+<link rel="alternate" hreflang="x-default" href="https://joelkouvahe50.github.io/0dyss3y-site/writeups/redeye.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RedEye — case study — 0dyss3y">
+<meta property="og:description" content="Web + Active Directory attack chain, MITRE ATT&CK mapping, lessons and defensive recommendations.">
+<meta property="og:url" content="https://joelkouvahe50.github.io/0dyss3y-site/en/writeups/redeye.html">
+<meta property="og:image" content="../../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle theme">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">AD &amp; Network Pentester · SOC Analyst · Cybersecurity Trainer</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/joelkouvahe50" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domains covered">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="../projets.html">Projects</a>
+      <a href="../writeups.html" aria-current="page">Writeups</a>
+      <a href="../parcours.html">Journey</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../a-propos.html">About</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV coming soon">↓ Download my CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="icon-btn" href="../../writeups/redeye.html" data-lang-link="fr">FR</a>
+        <a class="icon-btn is-active" href="redeye.html" data-lang-link="en" aria-current="true">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../writeups.html">Writeups</a> / RedEye</nav>
+      <header>
+        <div class="card-meta">
+          <span>Hack The Box — Airways Pro Lab</span><span>·</span><span>Hard</span><span>·</span><span>11/15/2026</span><span>·</span><span>Author: 0dyss3y</span>
+        </div>
+        <h1>RedEye</h1>
+        <p class="lede">A case study, not a guide: the attack chain summarized at the tactical level, with no command, credential, IP address or flag. Environment: an exposed web application pivoting into an internal Active Directory network.</p>
+      </header>
+
+      <div class="callout" data-tone="offensif">
+        <h4>Executive summary</h4>
+        <p>An isolated application flaw on an exposed web application allowed remote command execution. The compromised host turned out to be connected to an internal Active Directory network with no segmentation — a classic "flat network" trap. From there: secondary credential harvesting, Kerberoasting against a service account, then abuse of directory replication rights for full compromise.</p>
+      </div>
+
+      <h2>Attack chain</h2>
+      <div class="kill-chain">
+        <div class="kill-chain-step"><p class="phase">Reconnaissance</p><p class="technique">Service scanning, application fingerprinting</p><p class="mitre">T1595 / T1590</p></div>
+        <div class="kill-chain-step"><p class="phase">Initial access</p><p class="technique">Injection into a document-conversion engine → RCE</p><p class="mitre">T1190</p></div>
+        <div class="kill-chain-step"><p class="phase">Network pivot</p><p class="technique">Multi-homed host bridging the DMZ to the internal AD</p><p class="mitre">To verify (attack.mitre.org)</p></div>
+        <div class="kill-chain-step"><p class="phase">Credential access</p><p class="technique">Internal messaging tool, configuration files</p><p class="mitre">T1552</p></div>
+        <div class="kill-chain-step"><p class="phase">Kerberos attack</p><p class="technique">Kerberoasting against an SPN-bearing service account</p><p class="mitre">T1558.003</p></div>
+        <div class="kill-chain-step"><p class="phase">Replication abuse</p><p class="technique">DCSync to extract administrator credential material</p><p class="mitre">T1003.006</p></div>
+        <div class="kill-chain-step"><p class="phase">Lateral movement</p><p class="technique">Reuse of authentication material</p><p class="mitre">T1550.002</p></div>
+      </div>
+
+      <h2>Skills demonstrated</h2>
+      <ul>
+        <li>Web vulnerability exploitation and network pivoting</li>
+        <li>Active Directory enumeration and Kerberos attacks</li>
+        <li>Abuse of directory replication privileges</li>
+        <li>Lateral movement and attack-chain documentation</li>
+      </ul>
+
+      <h2>Pitfalls encountered</h2>
+      <ul>
+        <li>An isolated application flaw, combined with no segmentation between the exposed zone and the internal directory, was enough for full compromise.</li>
+        <li>SPN-bearing service accounts remain a prime target when their secret is weak.</li>
+        <li>Credentials stored in collaboration tools or configuration files are a common secondary source of compromise.</li>
+      </ul>
+
+      <h2>Defensive recommendations</h2>
+      <div class="callout" data-tone="defensif">
+        <ul>
+          <li>Strictly isolate exposed hosts from the internal directory — no "multi-homed" host bridging the two zones.</li>
+          <li>Enforce long/random secrets (or managed accounts) for service accounts, and limit replication rights to the strict minimum.</li>
+          <li>Monitor mass service-ticket requests and replication events via a SIEM — see <a class="inline-link" href="../projets/wazuh-siem.html">Wazuh SIEM</a>.</li>
+          <li>Prohibit storing secrets in application configuration.</li>
+        </ul>
+      </div>
+
+      <h2>What I take away from it</h2>
+      <p>Network segmentation isn't a checkbox: a single host misplaced between two zones can undo the rest of an otherwise sound security architecture.</p>
+
+      <p class="lede" style="margin-top:2rem; font-size: var(--fs-14);">Full report available on request for recruiters, in compliance with platform rules.</p>
+    </div>
+    <div class="container">
+      <div class="next-article" style="margin-top:1rem;">
+        <p class="label mono" style="color:var(--text-muted); font-size:.8rem;">next writeup</p>
+        <a class="inline-link" href="handler.html">Handler — Airways Pro Lab →</a>
+      </div>
+    </div>
+    <footer class="site-footer"><div class="container"><p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gophish — simulation de phishing — 0dyss3y</title>
+<meta name="description" content="Mise en place d'une campagne complète de simulation de phishing avec Gophish, de l'installation aux résultats, et comment s'en protéger.">
+<link rel="canonical" href="https://joelkouvahe50.github.io/0dyss3y-site/projets/gophish-phishing.html">
+<link rel="alternate" hreflang="fr" href="https://joelkouvahe50.github.io/0dyss3y-site/projets/gophish-phishing.html">
+<link rel="alternate" hreflang="en" href="https://joelkouvahe50.github.io/0dyss3y-site/en/projets/gophish-phishing.html">
+<link rel="alternate" hreflang="x-default" href="https://joelkouvahe50.github.io/0dyss3y-site/projets/gophish-phishing.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Gophish — simulation de phishing — 0dyss3y">
+<meta property="og:description" content="Campagne de phishing complète sur une entreprise fictive, de l'email crédible à la capture d'identifiants.">
+<meta property="og:url" content="https://joelkouvahe50.github.io/0dyss3y-site/projets/gophish-phishing.html">
+<meta property="og:image" content="../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/joelkouvahe50" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../index.html">Accueil</a>
+      <a href="../projets.html" aria-current="page">Projets</a>
+      <a href="../writeups.html">Writeups</a>
+      <a href="../parcours.html">Parcours</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="gophish-phishing.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../en/projets/gophish-phishing.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../projets.html">Projets</a> / Gophish</nav>
+      <header>
+        <div class="card-meta">
+          <span>24 mars 2025</span><span class="tag" data-type="offensif">PHISHING</span>
+          <span>Projet personnel — Red Team</span>
+        </div>
+        <h1>Gophish : mise en place d'une campagne de simulation de phishing</h1>
+        <p class="lede">Gophish est une plateforme open-source de simulation de phishing : on envoie des emails réalistes à des cibles définies, on suit qui les ouvre, qui clique, qui soumet ses identifiants — puis on utilise ces données pour la sensibilisation à la sécurité dans une organisation.</p>
+      </header>
+
+      <dl class="proj-summary callout" data-tone="offensif">
+        <h4>En bref</h4>
+        <p><strong>Problème :</strong> évaluer la réaction réelle des employés d'une entreprise face à un email de phishing crédible.<br>
+        <strong>Solution :</strong> campagne Gophish complète sur une entreprise fictive, du template email à la landing page.<br>
+        <strong>Stack :</strong> Gophish, SMTP, ingénierie sociale.<br>
+        <strong>Résultat :</strong> chaîne d'attaque validée de bout en bout — email ouvert, lien cliqué, identifiants soumis — sans aucun exploit technique.</p>
+      </dl>
+
+      <h2>Scénario</h2>
+      <p>L'entreprise fictive <strong>SNOW</strong>, éditeur de solutions logicielles, veut tester la réaction de ses employés face à une tentative de phishing. La cible : <strong>Jean LOU</strong>, analyste financier ayant accès à des données sensibles — exactement le profil qu'un attaquant réel viserait.</p>
+
+      <h2>Architecture de la campagne</h2>
+      <svg viewBox="0 0 640 160" role="img" aria-label="Schéma : serveur Gophish envoie un email via un profil SMTP vers la cible ; la cible clique et atterrit sur la landing page qui capture les identifiants soumis, renvoyés vers le tableau de bord Gophish.">
+        <style>.lbl{font:12px var(--font-mono, monospace);fill:var(--text,#E6EDF3);} .bx{fill:var(--surface-raised,#161D27);stroke:var(--border,#222B38);} .ln{stroke:var(--border,#222B38);stroke-width:2;fill:none;}</style>
+        <rect class="bx" x="20" y="60" width="110" height="40" rx="6"/><text class="lbl" x="75" y="84" text-anchor="middle">Gophish + SMTP</text>
+        <path class="ln" d="M130 80 H220"/>
+        <rect class="bx" x="220" y="60" width="110" height="40" rx="6"/><text class="lbl" x="275" y="84" text-anchor="middle">Email cible</text>
+        <path class="ln" d="M330 80 H420"/>
+        <rect class="bx" x="420" y="60" width="110" height="40" rx="6"/><text class="lbl" x="475" y="84" text-anchor="middle">Landing page</text>
+        <path class="ln" d="M475 100 V130 H75 V100"/>
+        <text class="lbl" x="275" y="146" text-anchor="middle">Identifiants soumis → tableau de bord</text>
+      </svg>
+
+      <h2>Mise en œuvre</h2>
+      <p>Installation de Gophish, connexion au tableau de bord, puis configuration des quatre briques de la plateforme :</p>
+      <ul>
+        <li><strong>Users &amp; Groups</strong> — groupe cible contenant Jean LOU (nom, email).</li>
+        <li><strong>Email Templates</strong> — template <code>TEMPLATE SNOW</code> usurpant Facebook, sujet « Reset your password », lien dynamique <code>{{.URL}}</code>.</li>
+        <li><strong>Landing Pages</strong> — clone du site imité, avec capture des données et des mots de passe soumis.</li>
+        <li><strong>Sending Profiles</strong> — profil SMTP (<code>smtp.gmail.com:465</code>) avec un App Password dédié, testé avant envoi.</li>
+      </ul>
+      <p>La campagne est ensuite lancée en reliant template, landing page, profil d'envoi et groupe cible.</p>
+
+      <h2>Résultats</h2>
+      <p>Le tableau de bord Gophish a suivi l'activité en temps réel : email envoyé, email ouvert (pixel de tracking), lien cliqué, formulaire soumis. Jean LOU a saisi ses identifiants sur la landing page — la chaîne d'attaque a fonctionné de bout en bout, sans aucun exploit technique : juste un email suffisamment crédible pour être cliqué.</p>
+
+      <h2 id="protection">Comment s'en protéger</h2>
+      <div class="callout" data-tone="defensif">
+        <h4>Recommandations défensives</h4>
+        <ul>
+          <li><strong>Sensibilisation continue</strong> des employés aux techniques de phishing, avec des exercices réguliers comme celui-ci.</li>
+          <li><strong>SPF, DKIM et DMARC</strong> correctement configurés sur le domaine de l'organisation, pour limiter l'usurpation d'expéditeur.</li>
+          <li><strong>MFA</strong> sur tous les comptes sensibles, pour qu'un identifiant volé ne suffise pas à se connecter.</li>
+          <li><strong>Procédure de signalement</strong> simple et connue de tous pour remonter un email suspect à l'équipe sécurité.</li>
+        </ul>
+      </div>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>La faiblesse ici n'est pas la pile logicielle, c'est la personne qui lit sa boîte mail. C'est tout l'intérêt de ce type de simulation : montrer à quoi ressemble une attaque de phishing depuis l'intérieur, puis travailler sur le comportement plutôt que sur le système.</p>
+    </div>
+    <div class="container">
+      <div class="next-article" style="margin-top:2rem;">
+        <p class="label mono" style="color:var(--text-muted); font-size:.8rem;">projet suivant</p>
+        <a class="inline-link" href="active-directory.html">Déploiement Active Directory →</a>
+      </div>
+    </div>
+    <footer class="site-footer"><div class="container"><p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

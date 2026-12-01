@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writeups — 0dyss3y · Joël Ekoué Kouvahe</title>
+<meta name="description" content="Études de cas Hack The Box (Pro Lab Airways) de Joël Ekoué Kouvahe : chaîne d'attaque, mapping MITRE ATT&CK, leçons et recommandations défensives.">
+<link rel="canonical" href="https://joelkouvahe50.github.io/0dyss3y-site/writeups.html">
+<link rel="alternate" hreflang="fr" href="https://joelkouvahe50.github.io/0dyss3y-site/writeups.html">
+<link rel="alternate" hreflang="en" href="https://joelkouvahe50.github.io/0dyss3y-site/en/writeups.html">
+<link rel="alternate" hreflang="x-default" href="https://joelkouvahe50.github.io/0dyss3y-site/writeups.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Writeups — 0dyss3y">
+<meta property="og:description" content="Études de cas Hack The Box : chaîne d'attaque, MITRE ATT&CK, leçons et recommandations défensives.">
+<meta property="og:url" content="https://joelkouvahe50.github.io/0dyss3y-site/writeups.html">
+<meta property="og:image" content="assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/joelkouvahe50" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a>
+      <a href="projets.html">Projets</a>
+      <a href="writeups.html" aria-current="page">Writeups</a>
+      <a href="parcours.html">Parcours</a>
+      <a href="certifications.html">Certifications</a>
+      <a href="a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="writeups.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="en/writeups.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <header>
+        <h1>Writeups</h1>
+        <p class="lede">Études de cas rédigées à partir de mes rapports d'intrusion Hack The Box — chaîne d'attaque, mapping MITRE ATT&amp;CK, leçons et recommandations défensives. Pas de guide pas-à-pas : ni commande, ni identifiant, ni procédure reproductible.</p>
+      </header>
+
+      <div class="card-grid">
+        <a class="card" data-type="offensif" href="writeups/redeye.html">
+          <div class="card-meta">
+            <span>Hack The Box — Pro Lab Airways</span><span>·</span><span>Hard</span><span>·</span><span>15/11/2026</span>
+          </div>
+          <h3>RedEye</h3>
+          <p>Web + Active Directory — étude de cas : accès initial web, pivot réseau, Kerberoasting, abus de réplication d'annuaire.</p>
+          <div class="tag-row"><span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="offensif">AD</span><span class="tag" data-type="offensif">KERBEROS</span></div>
+        </a>
+        <a class="card" data-type="offensif" href="writeups/handler.html">
+          <div class="card-meta">
+            <span>Hack The Box — Pro Lab Airways</span><span>·</span><span>24/11/2026</span>
+          </div>
+          <h3>Handler</h3>
+          <p>Active Directory multi-serveurs — étude de cas : abus de permissions d'annuaire, certificats, relations de confiance inter-domaines.</p>
+          <div class="tag-row"><span class="tag" data-type="offensif">AD</span><span class="tag" data-type="offensif">ADCS</span><span class="tag" data-type="offensif">TRUST</span></div>
+        </a>
+      </div>
+    </div>
+    <footer class="site-footer"><div class="container"><p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

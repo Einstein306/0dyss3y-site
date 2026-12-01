@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APAST — détection d'intrusion — 0dyss3y</title>
+<meta name="description" content="APAST : système de détection d'intrusion combinant supervision réseau (Suricata) et hôte (Winlogbeat), pile ELK, alertes Telegram et géolocalisation des sources.">
+<link rel="canonical" href="https://joelkouvahe50.github.io/0dyss3y-site/projets/apast-ids.html">
+<link rel="alternate" hreflang="fr" href="https://joelkouvahe50.github.io/0dyss3y-site/projets/apast-ids.html">
+<link rel="alternate" hreflang="en" href="https://joelkouvahe50.github.io/0dyss3y-site/en/projets/apast-ids.html">
+<link rel="alternate" hreflang="x-default" href="https://joelkouvahe50.github.io/0dyss3y-site/projets/apast-ids.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="APAST — détection d'intrusion — 0dyss3y">
+<meta property="og:description" content="IDS réseau + supervision hôte + ELK, alertes Telegram et géolocalisation des sources d'attaque.">
+<meta property="og:url" content="https://joelkouvahe50.github.io/0dyss3y-site/projets/apast-ids.html">
+<meta property="og:image" content="../assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<div class="mobile-header">
+  <a href="../index.html" class="identity-handle mono">0dyss3y</a>
+  <div style="display:flex; gap:.5rem;">
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Changer de thème">◐</button>
+    <button class="hamburger" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="identity">
+      <div class="identity-initials" aria-hidden="true">JK</div>
+      <div class="identity-handle mono">0dyss3y</div>
+      <div class="identity-name">Joël Ekoué Kouvahe</div>
+      <div class="identity-title">Pentester AD &amp; réseau · Analyste SOC · Formateur en cybersécurité</div>
+    </div>
+    <div class="identity-links">
+      <a href="https://github.com/joelkouvahe50" target="_blank" rel="noopener">↗ GitHub</a>
+      <a href="https://www.linkedin.com/in/joël-ekoue-kouvahe-562a71261" target="_blank" rel="noopener">↗ LinkedIn</a>
+      <a href="mailto:kouvahejoel4@gmail.com">✉ kouvahejoel4@gmail.com</a>
+    </div>
+    <div class="tag-row" aria-label="Domaines couverts">
+      <span class="tag" data-type="infra">AD</span><span class="tag" data-type="offensif">PENTEST</span>
+      <span class="tag" data-type="defensif">SIEM</span><span class="tag" data-type="infra">NETWORK</span>
+      <span class="tag" data-type="offensif">WEB</span><span class="tag" data-type="infra">CTF</span>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="../index.html">Accueil</a>
+      <a href="../projets.html" aria-current="page">Projets</a>
+      <a href="../writeups.html">Writeups</a>
+      <a href="../parcours.html">Parcours</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../a-propos.html">À propos</a>
+    </nav>
+    <a class="btn btn-block" href="#" aria-disabled="true" title="CV bientôt disponible">↓ Télécharger mon CV</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a class="icon-btn is-active" href="apast-ids.html" data-lang-link="fr" aria-current="true">FR</a>
+        <a class="icon-btn" href="../en/projets/apast-ids.html" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="contenu">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="../projets.html">Projets</a> / APAST</nav>
+      <header>
+        <div class="card-meta">
+          <span>01 déc. 2024</span><span class="tag" data-type="defensif">SIEM</span>
+          <span>Projet personnel — supervisé par M. Jonas Yankika</span>
+        </div>
+        <h1>APAST — Advanced Protection and Attack Source Tracing</h1>
+        <p class="lede">Un système de détection d'intrusion combinant supervision réseau et hôte, tableaux de bord temps réel et alertes Telegram instantanées — pensé pour des organisations sans gros budget sécurité.</p>
+      </header>
+
+      <dl class="proj-summary callout" data-tone="defensif">
+        <h4>En bref</h4>
+        <p><strong>Problème :</strong> les organisations togolaises et africaines font face à un volume croissant de cyberattaques avec peu ou pas d'infrastructure de détection.<br>
+        <strong>Solution :</strong> IDS réseau (Suricata) + supervision hôte (Winlogbeat) + pile ELK, entièrement open-source.<br>
+        <strong>Stack :</strong> Suricata, Winlogbeat, Logstash, Elasticsearch, Kibana, bot Telegram.<br>
+        <strong>Résultat :</strong> 3 scénarios de test validés (DoS, brute force SSH, échec de connexion Windows), détection + journalisation + alerte à chaque fois.</p>
+      </dl>
+
+      <h2>Contexte</h2>
+      <p>Selon le rapport 2024 d'INTERPOL, l'Afrique a enregistré en 2023 le taux hebdomadaire de cyberattaques par organisation le plus élevé au monde, en hausse de 23 % sur un an. L'objectif d'APAST : construire un système de détection qui fonctionne réellement, avec des outils open-source, déployable et exploitable sans budget massif.</p>
+
+      <h2>Architecture</h2>
+      <svg viewBox="0 0 640 200" role="img" aria-label="Schéma : TAP entre le réseau interne et le routeur, miroitant le trafic vers Suricata ; Winlogbeat sur les postes Windows ; les deux envoient leurs événements vers la pile ELK via Logstash.">
+        <style>.lbl{font:12px var(--font-mono, monospace);fill:var(--text,#E6EDF3);} .bx{fill:var(--surface-raised,#161D27);stroke:var(--border,#222B38);} .ln{stroke:var(--border,#222B38);stroke-width:2;fill:none;}</style>
+        <rect class="bx" x="20" y="20" width="120" height="36" rx="6"/><text class="lbl" x="80" y="42" text-anchor="middle">VLAN USERS</text>
+        <rect class="bx" x="20" y="80" width="120" height="36" rx="6"/><text class="lbl" x="80" y="102" text-anchor="middle">VLAN DMZ</text>
+        <rect class="bx" x="20" y="140" width="120" height="36" rx="6"/><text class="lbl" x="80" y="162" text-anchor="middle">Réseau attaquant</text>
+        <path class="ln" d="M140 38 H220 M140 98 H220 M140 158 H220"/>
+        <path class="ln" d="M220 38 V158"/>
+        <rect class="bx" x="220" y="80" width="90" height="36" rx="6"/><text class="lbl" x="265" y="102" text-anchor="middle">TAP</text>
+        <path class="ln" d="M310 98 H380"/>
+        <rect class="bx" x="380" y="80" width="90" height="36" rx="6"/><text class="lbl" x="425" y="102" text-anchor="middle">Suricata</text>
+        <path class="ln" d="M470 98 H540"/>
+        <rect class="bx" x="540" y="60" width="90" height="36" rx="6"/><text class="lbl" x="585" y="82" text-anchor="middle">Logstash</text>
+        <path class="ln" d="M585 96 V120"/>
+        <rect class="bx" x="540" y="120" width="90" height="36" rx="6"/><text class="lbl" x="585" y="142" text-anchor="middle">ELK + Telegram</text>
+        <path class="ln" d="M80 56 V170 M80 170 H540"/>
+        <text class="lbl" x="300" y="184" text-anchor="middle">Winlogbeat (postes Windows) →</text>
+      </svg>
+      <p>Réseau segmenté en trois VLAN : <strong>USERS</strong> (192.168.10.0/24, postes avec agent Winlogbeat), <strong>DMZ</strong> (192.168.30.0/24, serveurs exposés), et un <strong>réseau attaquant</strong> isolé (192.168.20.0/24) pour les simulations. Un TAP miroite le trafic vers Suricata sans l'interrompre ; les événements remontent à la pile ELK via Logstash. Côté « Attack Source Tracing », chaque IP détectée est géolocalisée et affichée sur une carte mondiale interactive.</p>
+
+      <h2>Mise en œuvre</h2>
+      <table class="brief">
+        <tr><th>Couche</th><th>Outil</th><th>Rôle</th></tr>
+        <tr><td>IDS/IPS réseau</td><td>Suricata</td><td>Inspecte le trafic miroité, déclenche des alertes sur correspondance de règles</td></tr>
+        <tr><td>Supervision hôte</td><td>Winlogbeat</td><td>Collecte les journaux d'événements Windows</td></tr>
+        <tr><td>Ingestion</td><td>Logstash</td><td>Normalise et route les événements</td></tr>
+        <tr><td>Stockage &amp; recherche</td><td>Elasticsearch</td><td>Indexe et interroge les événements</td></tr>
+        <tr><td>Visualisation</td><td>Kibana</td><td>Tableaux de bord, carte de géolocalisation</td></tr>
+        <tr><td>Alertes</td><td>Bot Telegram</td><td>Notification push en temps réel</td></tr>
+      </table>
+
+      <h2>Tests &amp; résultats</h2>
+      <table class="brief">
+        <tr><th>Test</th><th>Outil</th><th>Détection</th><th>Alerte</th></tr>
+        <tr><td>Attaque DoS (flood TCP)</td><td>hping3</td><td>Règle Suricata personnalisée, détectée immédiatement</td><td>Bot Telegram en quelques secondes</td></tr>
+        <tr><td>Force brute SSH</td><td>Hydra + liste rockyou</td><td>Règle « 5 SYN vers le port 22 en 60 s »</td><td>Détecté, journalisé, alerte envoyée</td></tr>
+        <tr><td>Échec de connexion Windows</td><td>Tentative de mot de passe erroné</td><td>Winlogbeat → événement Windows 4625, capturé automatiquement</td><td>Visible en temps réel dans Kibana</td></tr>
+      </table>
+
+      <h2>Ce qui fonctionne / limites honnêtes</h2>
+      <ul>
+        <li><strong>Double couverture</strong> — réseau (Suricata) et hôtes (Winlogbeat), deux angles morts comblés simultanément.</li>
+        <li><strong>Aucun verrouillage fournisseur</strong> — pile entièrement open-source ; seul coût réel : temps et matériel.</li>
+        <li><strong>Limite :</strong> pas d'analyse comportementale — détecte des motifs connus via des règles, pas les zero-days ni les menaces internes sans signature.</li>
+        <li><strong>Limite :</strong> configuration initiale complexe (Suricata, Elasticsearch, Logstash, Kibana, Winlogbeat), et calibrage continu nécessaire pour réduire les faux positifs.</li>
+      </ul>
+
+      <h2>Ce que j'en retiens</h2>
+      <p>La détection réseau et la détection hôte se complètent, elles ne se remplacent pas. Un IDS seul, aussi bien réglé soit-il, laisse toujours un angle mort que seule la supervision des postes peut couvrir.</p>
+    </div>
+    <div class="container">
+      <div class="next-article" style="margin-top:2rem;">
+        <p class="label mono" style="color:var(--text-muted); font-size:.8rem;">projet suivant</p>
+        <a class="inline-link" href="gophish-phishing.html">Gophish : simulation de phishing →</a>
+      </div>
+    </div>
+    <footer class="site-footer"><div class="container"><p>© 2026 Joël Ekoué Kouvahe (0dyss3y).</p></div></footer>
+  </main>
+</div>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
