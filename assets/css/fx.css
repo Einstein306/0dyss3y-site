@@ -1,0 +1,153 @@
+/* fx.css — couche visuelle additive (boot séquence, fond canvas, décryptage,
+   halo/tilt cartes, sidebar vivante, transitions de page, boutons magnétiques).
+   N'écrase aucune règle de components.css : tout est nouveau sélecteur ou nouvelle
+   propriété. Coupé par prefers-reduced-motion partout où une animation est en jeu. */
+
+/* --- Fond canvas (réseau de nœuds) --- */
+#fx-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+}
+:root[data-theme="light"] #fx-bg { opacity: 0.35; }
+
+/* --- Boot séquence (première visite) --- */
+#fx-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-16);
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+#fx-boot .fx-boot-inner { max-width: 640px; margin: 0 auto; width: 100%; }
+#fx-boot p { margin: 0 0 0.5rem; color: var(--text-secondary); }
+#fx-boot .fx-ok { color: var(--green); }
+#fx-boot .fx-bar {
+  margin-top: 1rem;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+#fx-boot .fx-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--blue);
+  transition: width 1.6s linear;
+}
+#fx-boot .fx-granted {
+  margin-top: 1rem;
+  color: var(--green);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+#fx-boot.is-granted .fx-granted { opacity: 1; }
+#fx-boot .fx-skip {
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+#fx-boot.is-leaving { opacity: 0; }
+
+/* --- Halo + tilt 3D (cartes, stats, kill-chain) --- */
+@media (prefers-reduced-motion: no-preference) {
+  .fx-tilt {
+    transition: transform 0.12s ease-out;
+    transform-style: preserve-3d;
+  }
+  .fx-tilt::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--blue-rgb), 0.16), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .fx-tilt[data-type="offensif"]::before {
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--red-rgb), 0.16), transparent 60%);
+  }
+  .fx-tilt.fx-active::before { opacity: 1; }
+}
+.card, .cert-card, .stat, .kill-chain-step { position: relative; z-index: 0; }
+
+/* --- Décryptage des titres : pas de CSS spécifique nécessaire (JS remplace le texte) --- */
+
+/* --- Sidebar vivante --- */
+.identity-initials { position: relative; z-index: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .identity-initials::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    z-index: -1;
+    background: conic-gradient(from 0deg, var(--blue), var(--green), var(--red), var(--blue));
+    animation: fx-spin 6s linear infinite;
+  }
+  @keyframes fx-spin { to { transform: rotate(360deg); } }
+}
+
+.identity-handle { position: relative; display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .identity-handle::before, .identity-handle::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background: var(--bg);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .identity-handle:hover::before {
+    opacity: 0.85;
+    color: var(--red);
+    clip-path: inset(0 0 55% 0);
+    animation: fx-glitch-1 0.35s steps(2, jump-none) infinite;
+  }
+  .identity-handle:hover::after {
+    opacity: 0.85;
+    color: var(--blue);
+    clip-path: inset(55% 0 0 0);
+    animation: fx-glitch-2 0.35s steps(2, jump-none) infinite;
+  }
+  @keyframes fx-glitch-1 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-2px, 1px); } }
+  @keyframes fx-glitch-2 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(2px, -1px); } }
+}
+
+.main-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0.6rem; right: 0.6rem; bottom: 0.25rem;
+  height: 1px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+.main-nav a:hover::after { transform: scaleX(1); }
+.main-nav a[aria-current="page"]::after { display: none; }
+
+/* --- Transitions de page --- */
+@media (prefers-reduced-motion: no-preference) {
+  body { animation: fx-fade-in 0.25s ease; }
+  @keyframes fx-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  body.fx-leaving { opacity: 0; transition: opacity 0.18s ease; }
+}
+
+/* --- Boutons magnétiques --- */
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .filter-btn { transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease; }
+}
